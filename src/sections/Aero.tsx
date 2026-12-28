@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { SectionShell, Kicker, Counter } from "../components/ui";
+import { SectionShell, Kicker, Headline, NextChapter, Counter } from "../components/ui";
 import { useReveal } from "../hooks/useReveal";
 import { COPY, CHAPTERS } from "../data/content";
 
@@ -38,24 +38,17 @@ export default function Aero() {
         {/* ghost number */}
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute right-[4%] top-[12%] select-none font-display text-[26vw] font-extrabold leading-none text-outline opacity-25"
+          className="pointer-events-none absolute right-[4%] top-[12%] select-none font-display text-[26vw] font-extrabold leading-none text-outline opacity-10"
         >
-          0.197
+          0,197
         </span>
 
         <div className="flex h-full flex-col justify-between pt-24 sm:pt-28">
-          <Kicker index="02" label="Aerodynamics" data-rv="fade" />
+          <Kicker index="02" label="Aerodinámica" data-rv="fade" />
 
           <div className="grid grid-cols-12 items-center gap-x-6 gap-y-10">
             <div className="col-span-12 lg:col-span-7">
-              <h2 className="font-display font-extrabold leading-[0.92] tracking-[-0.02em]">
-                <span className="block overflow-hidden">
-                  <span className="block text-[13vw] lg:text-[9.5vw]" data-rv="up">{c.title[0]}</span>
-                </span>
-                <span className="block overflow-hidden">
-                  <span className="block text-[13vw] text-outline lg:text-[9.5vw]" data-rv="up">{c.title[1]}</span>
-                </span>
-              </h2>
+              <Headline lines={c.title} outline={[1]} max="7.5vw" />
               <p className="mt-6 max-w-sm text-[14px] leading-relaxed opacity-75" data-rv="up">
                 {c.body}
               </p>
@@ -66,15 +59,15 @@ export default function Aero() {
               <div className="border-t border-line pt-3 font-mono-tech" data-rv="right">
                 <p className="flex items-center gap-2 text-[12px] tracking-[0.3em] text-ion">
                   <span className="aero-dot inline-block h-1.5 w-1.5 rounded-full bg-ion" />
-                  AIRFLOW — LIVE SIMULATION
+                  FLUJO DE AIRE — SIMULACIÓN
                 </p>
               </div>
               <div className="mt-6 space-y-0">
                 {c.live.map((l) => (
                   <div key={l.k} className="border-b border-line py-4" data-rv="right">
-                    <p className="text-[12px] tracking-[0.3em] opacity-55">{l.k}</p>
+                    <p className="text-[12px] tracking-[0.3em] opacity-75">{l.k}</p>
                     <div className="mt-1.5 flex items-baseline justify-between gap-4">
-                      {l.k === "REAR WING" ? (
+                      {l.id === "wing" ? (
                         <>
                           <span ref={wingVal} className="font-display text-3xl font-extrabold tabular-nums">
                             0°
@@ -85,11 +78,8 @@ export default function Aero() {
                         </>
                       ) : (
                         <span className="font-display text-3xl font-extrabold">
-                          {l.k === "DRAG COEFFICIENT" ? (
-                            <Counter to={0.197} dec={3} sectionId="aero" />
-                          ) : (
-                            <Counter to={Number(l.v.replace(/[^0-9]/g, ""))} sectionId="aero" />
-                          )}
+                          <Counter to={l.v} dec={l.dec} sectionId="aero" />
+                          {l.unit && <span className="ml-2 font-mono-tech text-[12px] font-normal">{l.unit}</span>}
                         </span>
                       )}
                     </div>
@@ -100,19 +90,10 @@ export default function Aero() {
           </div>
 
           <div className="flex items-center justify-between pb-2">
-            <p className="font-mono-tech text-[12px] tracking-[0.3em] opacity-40" data-rv="fade">
-              64 PRESSURE POINTS — 200 READS / SEC
+            <p className="font-mono-tech text-[12px] tracking-[0.3em] opacity-75" data-rv="fade">
+              64 PUNTOS DE PRESIÓN — 200 LECTURAS / S
             </p>
-            <button
-              onClick={() => document.getElementById("performance")?.scrollIntoView({ behavior: "smooth" })}
-              className="group flex items-center gap-3 font-mono-tech text-[12px] tracking-[0.3em] uppercase opacity-60 transition-opacity hover:opacity-100"
-              data-cursor
-              data-cursor-label="NEXT"
-              data-rv="fade"
-            >
-              Next — Performance
-              <span className="inline-block transition-transform duration-500 group-hover:translate-x-1.5">→</span>
-            </button>
+            <NextChapter to="performance" label="Prestaciones" />
           </div>
         </div>
       </div>

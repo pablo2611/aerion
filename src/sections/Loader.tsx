@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { runtime, useExperience } from "../store";
 
-const STAGES = ["CALIBRATING OPTICS", "CHARGING IONVAULT 120", "WAKING HALOMIND", "AEROWEAVE STANDBY"];
+const STAGES = ["CALIBRANDO ÓPTICAS", "CARGANDO IONVAULT 120", "DESPERTANDO HALOMIND", "AEROWEAVE LISTO"];
 
 export default function Loader() {
   const setBooted = useExperience((s) => s.setBooted);
@@ -14,9 +14,9 @@ export default function Loader() {
   useEffect(() => {
     let p = 0;
     const t0 = performance.now();
-    const dur = reduced.current ? 500 : 1900;
+    const dur = reduced.current ? 300 : 900;
     const iv = setInterval(() => {
-      p = Math.min(100, p + Math.random() * 7 + 3.5);
+      p = Math.min(100, p + Math.random() * 12 + 8);
       setPct(Math.floor(p));
       setStage(Math.min(3, Math.floor((p / 100) * 3.99)));
       if (p >= 100) {
@@ -40,10 +40,10 @@ export default function Loader() {
         exit ? "loader-exit" : ""
       }`}
       role="status"
-      aria-live="polite"
+      aria-label="Cargando AERION ONE"
     >
       <div className="flex items-center justify-between font-mono-tech text-[12px] tracking-[0.3em] text-white/70">
-        <span>AERION // BOOT SEQUENCE</span>
+        <span>AERION // ARRANQUE</span>
         <span>ONE-001</span>
       </div>
 
@@ -77,8 +77,8 @@ export default function Loader() {
         </div>
       </div>
 
-      <div className="font-mono-tech text-[12px] tracking-[0.3em] text-white/30">
-        THE AIR, ENGINEERED — GENOA 2027
+      <div className="font-mono-tech text-[12px] tracking-[0.3em] text-white/70">
+        THE AIR, ENGINEERED — GÉNOVA 2027
       </div>
     </div>
   );

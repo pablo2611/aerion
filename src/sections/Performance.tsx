@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { SectionShell, Kicker, Counter } from "../components/ui";
+import { SectionShell, Kicker, Headline, Counter } from "../components/ui";
 import { useReveal } from "../hooks/useReveal";
 import { COPY, CHAPTERS, SPEC } from "../data/content";
 import { prefersReduced } from "../utils/motion";
@@ -45,17 +45,7 @@ export default function Performance() {
           </div>
 
           <div className="space-y-6">
-            <h2 className="font-display font-extrabold leading-[0.92] tracking-[-0.02em]">
-              <span className="block overflow-hidden">
-                <span className="block text-[12vw] lg:text-[8.5vw]" data-rv="up">{c.title[0]}</span>
-              </span>
-              <span className="block overflow-hidden">
-                <span className="block text-[12vw] text-outline lg:text-[8.5vw]" data-rv="up">
-                  {c.title[1]}
-                  {c.title[2]}
-                </span>
-              </span>
-            </h2>
+            <Headline lines={c.title} outline={[1]} max="7vw" />
 
             {/* power curve */}
             <div className="max-w-md" data-rv="up">
@@ -71,9 +61,9 @@ export default function Performance() {
                 />
                 <circle cx="200" cy="14" r="2.5" fill="var(--color-ion)" />
               </svg>
-              <div className="flex justify-between font-mono-tech text-[12px] tracking-[0.3em] opacity-45">
+              <div className="flex justify-between gap-3 font-mono-tech text-[12px] tracking-[0.08em] sm:tracking-[0.3em] opacity-75">
                 <span>0 KM/H</span>
-                <span>POWER CURVE — LAUNCH MODE</span>
+                <span>CURVA DE POTENCIA</span>
                 <span>{SPEC.topSpeed} KM/H</span>
               </div>
             </div>
@@ -83,10 +73,10 @@ export default function Performance() {
           <div className="grid grid-cols-2 border-t border-line lg:grid-cols-4">
             {R.map((r) => (
               <div key={r.k} className="border-b border-line py-5 pr-4 lg:border-r lg:border-b-0 lg:px-6 lg:first:pl-0" data-rv="fade">
-                <p className="font-mono-tech text-[12px] tracking-[0.3em] opacity-55">{r.k}</p>
-                <p className="mt-2 font-display text-[6vw] font-extrabold leading-none tabular-nums lg:text-6xl">
+                <p className="font-mono-tech text-[12px] tracking-[0.3em] opacity-75">{r.k}</p>
+                <p className="mt-2 font-display text-[7vw] font-extrabold leading-none whitespace-nowrap tabular-nums lg:text-[min(3.4vw,3.5rem)]">
                   <Counter to={r.v} dec={r.dec ?? 0} sectionId="performance" />
-                  <span className="ml-2 align-top font-mono-tech text-[12px] font-normal tracking-[0.2em] opacity-60">
+                  <span className="ml-2 align-top font-mono-tech text-[12px] font-normal tracking-[0.2em] opacity-75">
                     {r.unit}
                   </span>
                 </p>

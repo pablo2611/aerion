@@ -1,4 +1,4 @@
-import { Suspense, useMemo, useRef } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { runtime, useExperience } from "../store";
@@ -7,8 +7,25 @@ import { drivetrainAt, nextRoadSpeed } from "../drivetrain";
 import RoadLandscape from "./RoadLandscape";
 import RoadTraffic from "./RoadTraffic";
 
+/** The coast never competes with the car download; light devices fetch it on entry. */
+function useDeferredLandscape() {
+  const [ready, setReady] = useState(false);
+  const driving = useExperience(s => s.driving);
+  const modelReady = useExperience(s => s.modelReady);
+  const light = useExperience(s => s.quality === "LOW");
+  useEffect(() => {
+    if (ready) return;
+    if (driving) { setReady(true); return; }
+    if (!modelReady || light) return;
+    const timer = window.setTimeout(() => setReady(true), 4000);
+    return () => clearTimeout(timer);
+  }, [driving, modelReady, light, ready]);
+  return ready;
+}
+
 /** One instanced draw call for moving roadside reflectors. */
 export default function Road() {
+  const landscape = useDeferredLandscape();
   const group = useRef<THREE.Group>(null);
   const posts = useRef<THREE.InstancedMesh>(null);
   const object = useMemo(() => new THREE.Object3D(),[]);
@@ -45,7 +62,7 @@ export default function Road() {
       <boxGeometry/><meshStandardMaterial color="#d4d9d3" roughness={0.6} emissive="#5fe8ff" emissiveIntensity={0.15}/>
     </instancedMesh>
     {[-5.3,5.3].map(z => <mesh key={z} position={[0,0.62,z]}><boxGeometry args={[140,0.14,0.1]}/><meshStandardMaterial color="#8599a1" metalness={0.75} roughness={0.35}/></mesh>)}
-    <Suspense fallback={null}><RoadLandscape/></Suspense>
+    {landscape && <Suspense fallback={null}><RoadLandscape/></Suspense>}
     <RoadTraffic/>
   </group>;
 }

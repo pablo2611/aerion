@@ -25,6 +25,7 @@ export function applyVehicleCommand(command?:VehicleCommand){
 export default function CabinAssistant(){
   const [input,setInput]=useState("");
   const [status,setStatus]=useState("Pregúntame por el coche");
+  const [reply,setReply]=useState("");
   const [listening,setListening]=useState(false);
   const [speaking,setSpeaking]=useState(false);
   const previousTopic=useRef("");
@@ -44,11 +45,12 @@ export default function CabinAssistant(){
   const ask=(text:string)=>{
     const trimmed=text.trim().slice(0,400);if(!trimmed)return;
     stopListening();
-    if(!speechSupported){setStatus("Voz no disponible en este navegador");return;}
     const result=answerVehicle(trimmed,readTelemetry(),previousTopic.current);
     previousTopic.current=result.topic;const feedback=applyVehicleCommand(result.command);setInput("");
+    const reply=feedback||result.text;setReply(reply);
+    if(!speechSupported){setStatus("Listo para otra pregunta");return;}
     sonic.voiceEnabled=true;useExperience.setState({voiceOn:true});setSpeaking(true);setStatus("AERION está hablando");
-    sonic.speak(feedback||result.text,()=>{if(mounted.current){setSpeaking(false);setStatus("Listo para otra pregunta");}});
+    sonic.speak(reply,()=>{if(mounted.current){setSpeaking(false);setStatus("Listo para otra pregunta");}});
   };
   const listen=()=>{
     if(recognition.current){stopListening();setStatus("Escucha detenida");return;}
@@ -64,10 +66,10 @@ export default function CabinAssistant(){
   const submit=(e:FormEvent)=>{e.preventDefault();ask(input);};
   return <section className="cabin-screen-ai" aria-label="Asistente de voz en la pantalla del coche" onPointerDown={e=>e.stopPropagation()} onWheel={e=>e.stopPropagation()}>
     <div className="screen-ai-heading"><span className={`screen-ai-presence ${speaking||listening?'is-active':''}`} aria-hidden="true">◉</span><div><strong>AERION IA</strong><small>Asistente de conducción · voz</small></div><button onClick={()=>{stopListening();sonic.cancelSpeech();setSpeaking(false);setStatus("Respuesta detenida");}} aria-label="Detener respuesta">Detener</button></div>
-    <div className={`screen-voice-wave ${speaking||listening?"is-active":""}`} aria-hidden="true">{Array.from({length:13},(_,i)=><i key={i} style={{animationDelay:`${i*-.09}s`}}/>)}</div>
-    <div className="screen-ai-suggestions">{["Velocidad","Motor","Batería"].map(q=><button key={q} disabled={!speechSupported} onClick={()=>ask(`¿Cómo va ${q.toLowerCase()}?`)}>{q}</button>)}</div>
+    {reply&&!listening?<p className="screen-ai-reply" role="status" tabIndex={0}>{reply}</p>:<div className={`screen-voice-wave ${speaking||listening?"is-active":""}`} aria-hidden="true">{Array.from({length:13},(_,i)=><i key={i} style={{animationDelay:`${i*-.09}s`}}/>)}</div>}
+    <div className="screen-ai-suggestions">{["Velocidad","Motor","Batería"].map(q=><button key={q} onClick={()=>ask(`¿Cómo va ${q.toLowerCase()}?`)}>{q}</button>)}</div>
     <button className="screen-ai-talk" disabled={!supported||!speechSupported} aria-pressed={listening} onClick={listen}>{listening?"Dejar de escuchar":"Hablar"}</button>
-    <form onSubmit={submit}><label className="sr-only" htmlFor="screen-question">Pregunta al coche</label><input id="screen-question" value={input} maxLength={400} onChange={e=>setInput(e.target.value)} placeholder="Pregunta o pide un ajuste…"/><button disabled={!input.trim()||!speechSupported}>Enviar</button></form>
-    <p className="screen-ai-status" role="status">{!speechSupported?"Este navegador no dispone de voz":status}</p>
+    <form onSubmit={submit}><label className="sr-only" htmlFor="screen-question">Pregunta al coche</label><input id="screen-question" value={input} maxLength={400} onChange={e=>setInput(e.target.value)} placeholder="Pregunta o pide un ajuste…"/><button disabled={!input.trim()}>Enviar</button></form>
+    <p className="screen-ai-status" role="status">{!speechSupported?"Sin voz en este navegador: lee aquí las respuestas":status}</p>
   </section>;
 }

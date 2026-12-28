@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState, type ReactNode, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type ReactNode, type CSSProperties, type KeyboardEvent } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { CHAPTERS } from "../data/content";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -8,6 +9,50 @@ const finePointer = () =>
   typeof window !== "undefined" && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 const prefersReduced = () =>
   typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+export const formatNumber = (value: number, dec = 0) => {
+  const [whole, fraction] = value.toFixed(dec).split(".");
+  return whole.replace(/\B(?=(\d{3})+(?!\d))/g, ".") + (fraction ? `,${fraction}` : "");
+};
+
+export const goTo = (id: string) =>
+  document.getElementById(id)?.scrollIntoView({ behavior: prefersReduced() ? "auto" : "smooth" });
+
+/** Arrow keys inside a role="radiogroup", as assistive technology announces them. */
+export function radioKeys(event: KeyboardEvent<HTMLElement>) {
+  const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
+  if (!step) return;
+  const items = Array.from(event.currentTarget.querySelectorAll<HTMLElement>('[role="radio"]'));
+  const index = items.indexOf(document.activeElement as HTMLElement);
+  if (index < 0) return;
+  event.preventDefault();
+  const next = items[(index + step + items.length) % items.length];
+  next.focus();
+  next.click();
+}
+
+/* ---------------------------- headline ----------------------------- */
+
+/** Sizes itself so the longest line always fits its column: no word is ever clipped. */
+export function Headline({ lines, outline = [], max }: { lines: string[]; outline?: number[]; max: string }) {
+  const longest = Math.max(...lines.map((line) => line.length));
+  return (
+    <h2 className="headline font-display font-extrabold" style={{ "--chars": longest, "--max": max } as CSSProperties}>
+      {lines.map((line, i) => (
+        <span key={line} className={`headline-line ${outline.includes(i) ? "text-outline" : ""}`} data-rv="up">{line} </span>
+      ))}
+    </h2>
+  );
+}
+
+export function NextChapter({ to, label }: { to: string; label: string }) {
+  return (
+    <button onClick={() => goTo(to)} className="group ml-auto flex min-h-11 shrink-0 items-center gap-3 font-mono-tech text-[12px] tracking-[0.2em] uppercase opacity-80 transition-opacity hover:opacity-100" data-rv="fade">
+      <span className="hidden sm:inline">Siguiente —</span> {label}
+      <span aria-hidden="true" className="inline-block transition-transform duration-500 group-hover:translate-x-1.5">→</span>
+    </button>
+  );
+}
 
 /* ---------------------------- magnetic ----------------------------- */
 
@@ -130,7 +175,7 @@ export function CineVideo({
 export function Kicker({ index, label, className = "" }: { index: string; label: string; className?: string }) {
   return (
     <div className={`flex items-center gap-3 font-mono-tech text-[12px] sm:text-[12px] tracking-[0.32em] uppercase opacity-80 ${className}`}>
-      <span className="inline-block h-px w-8 sm:w-12 bg-current opacity-60" data-rv="line" />
+      <span className="inline-block h-px w-8 sm:w-12 bg-current opacity-75" data-rv="line" />
       <span>{index} // {label}</span>
     </div>
   );
@@ -155,15 +200,13 @@ export function Counter({
     const sec = document.getElementById(sectionId);
     if (!el || !sec) return;
     const fmt = (v: number) => {
-      el.textContent = v
-        .toFixed(dec)
-        .replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+      el.textContent = formatNumber(v, dec);
     };
     fmt(0);
     const st = ScrollTrigger.create({
       trigger: sec,
       start: "top 85%",
-      end: "center 35%",
+      end: "top top", // full value by the time the chapter fills the screen
       scrub: 0.8,
       onUpdate: (self) => fmt(self.progress * to),
     });
@@ -237,8 +280,8 @@ export function SectionShell({
   flow?: boolean;
 }) {
   return (
-    <section id={id} data-chapter={chapter} className={flow ? "story-chapter-flow relative" : "story-chapter relative"} style={flow ? style : { "--chapter-height": height, "--chapter-mobile-height": `${Math.max(135, parseFloat(height) * 0.82)}svh`, ...style } as CSSProperties} aria-label={chapter}>
-      <div className={flow ? "w-full" : "sticky top-0 h-[100dvh] min-h-[560px] w-full overflow-hidden"}>{children}</div>
+    <section id={id} data-chapter={chapter} className={flow ? "story-chapter-flow relative" : "story-chapter relative"} style={flow ? style : { "--chapter-height": height, "--chapter-mobile-height": `${Math.max(135, parseFloat(height) * 0.82)}svh`, ...style } as CSSProperties} aria-label={CHAPTERS.find((c) => c.id === chapter)?.label ?? chapter}>
+      <div className={flow ? "w-full" : "chapter-stage sticky top-0 h-[100dvh] min-h-[560px] w-full overflow-hidden"}>{children}</div>
     </section>
   );
 }

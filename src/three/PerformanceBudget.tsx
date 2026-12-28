@@ -16,14 +16,13 @@ export function pixelRatioFor(quality: Quality, width: number, height: number, d
 }
 
 /** One render clock, bounded pixel count, and conservative automatic step-down. */
-export default function PerformanceBudget({ active }: { active: boolean }) {
+export default function PerformanceBudget({ active, onDpr }: { active: boolean; onDpr: (dpr: number) => void }) {
   const { gl, size, invalidate, scene, camera } = useThree();
   const driving = useExperience(s => s.driving);
   const environmentReady = useExperience(s => s.environmentReady);
   const quality = useExperience(s => s.quality);
   const reduced = useExperience(s => s.reducedMotion);
   const sample = useRef({ frames: 0, seconds: 0, slowWindows: 0, warmup: 1.5, idle:false });
-  const setDpr = useThree(s => s.setDpr);
   useEffect(() => { gl.info.autoReset = false; return () => { gl.info.autoReset = true; }; }, [gl]);
   useEffect(() => {
     if (!environmentReady) return;
@@ -40,9 +39,9 @@ export default function PerformanceBudget({ active }: { active: boolean }) {
     runtime.quality = quality;
     const dpr = pixelRatioFor(quality, size.width, size.height, window.devicePixelRatio || 1);
     const roadDpr = Math.sqrt(480_000 / Math.max(1, size.width * size.height));
-    setDpr(driving ? Math.min(dpr, roadDpr) : dpr);
+    onDpr(driving ? Math.min(dpr, roadDpr) : dpr);
     sample.current = { frames: 0, seconds: 0, slowWindows: 0, warmup: 1.5, idle:false };
-  }, [quality, size.width, size.height, setDpr, driving]);
+  }, [quality, size.width, size.height, onDpr, driving]);
 
   useEffect(() => {
     if (!active) return;

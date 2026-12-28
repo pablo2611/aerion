@@ -252,6 +252,7 @@ function Stage() {
     []
   );
   const bg = useMemo(() => new THREE.Color("#04060a"), []);
+  const tint = useMemo(() => new THREE.Color(), []);
   const fog = useMemo(() => new THREE.Fog("#04060a", 5, 17), []);
 
   useMemo(() => {
@@ -264,7 +265,8 @@ function Stage() {
     const dtc = Math.min(dt, 0.05);
     const showroom = useExperience.getState().exploreOpen && !runtime.driving;
     const th = showroom ? themeBlend(7, 0) : runtime.driving ? { ...themeBlend(-1,0), bg:["#b6d0de","#b6d0de",0] as const, near:75,far:195,env:1.3,exp:1.0 } : themeBlend(runtime.chapter, runtime.local);
-    bg.lerp(new THREE.Color(th.bg[2] ? th.bg[1] : th.bg[0]), 0.06);
+    const ease = 1 - Math.pow(0.94, dtc * 60);
+    bg.lerp(tint.set(th.bg[2] ? th.bg[1] : th.bg[0]), ease);
     (scene.background as THREE.Color).copy(bg);
     fog.color.copy(bg);
     fog.near = damp(fog.near, th.near, 2, dtc);
@@ -274,7 +276,7 @@ function Stage() {
     if (envI !== undefined) (scene as any).environmentIntensity = damp(envI, th.env, 2.5, dtc);
     if (floorMat.current) {
       const u = floorMat.current.uniforms;
-      (u.uColor.value as THREE.Color).lerp(new THREE.Color(th.floor[2] ? th.floor[1] : th.floor[0]), 0.06);
+      (u.uColor.value as THREE.Color).lerp(tint.set(th.floor[2] ? th.floor[1] : th.floor[0]), ease);
       (u.uFog.value as THREE.Color).copy(bg);
       u.uPool.value = damp(u.uPool.value, th.pool, 2.5, dtc);
       u.uGrid.value = damp(u.uGrid.value, th.grid, 2.5, dtc);
@@ -325,6 +327,8 @@ function Stage() {
 
 export default function Scene() {
   const [visible, setVisible] = useState(!document.hidden);
+  // Canvas re-applies this prop on every render, so the pixel budget must live here.
+  const [dpr, setDpr] = useState(1);
   useEffect(() => {
     const sync = () => setVisible(!document.hidden);
     document.addEventListener("visibilitychange",sync);
@@ -340,7 +344,7 @@ export default function Scene() {
     <div className={`fixed inset-0 ${driving ? "z-[55] pointer-events-none" : exploreOpen ? "z-[20] pointer-events-auto" : "z-0 pointer-events-none"}`} aria-hidden={!exploreOpen && !driving}>
       <Canvas
         frameloop="demand"
-        dpr={1}
+        dpr={dpr}
         gl={{ antialias: true, powerPreference: "high-performance", alpha: false, stencil: false }}
         camera={{ fov: 46, near: 0.035, far: 240, position: [0, 1.55, 11.5] }}
         shadows={false}
@@ -351,7 +355,7 @@ export default function Scene() {
           }, {once:true});
         }}
       >
-        <PerformanceBudget active={active}/>
+        <PerformanceBudget active={active} onDpr={setDpr}/>
         <Stage />
         <Rig />
       </Canvas>

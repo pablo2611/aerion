@@ -34,6 +34,7 @@ export default function ExploreVehicle() {
   const setExplore = useExperience((s) => s.setExplore);
   const setHotspot = useExperience((s) => s.setHotspot);
   const drag = useRef({ active: false, x: 0, y: 0, at: 0 });
+  const closeButton = useRef<HTMLButtonElement>(null);
   const [pinsVisible, setPinsVisible] = useState(true);
 
   useEffect(() => {
@@ -51,7 +52,11 @@ export default function ExploreVehicle() {
       if (performance.now() - vehicleCamera.lastInput > 3100) setPinsVisible(false);
     }, 500);
     window.addEventListener("keydown", onKey);
+    const opener = document.activeElement as HTMLElement | null;
+    closeButton.current?.focus({ preventScroll: true });
     return () => {
+      // The page is still inert during this cleanup; give focus back afterwards.
+      requestAnimationFrame(() => opener?.focus({ preventScroll: true }));
       document.documentElement.style.overflow = previousOverflow;
       window.removeEventListener("keydown", onKey);
       window.clearInterval(pinsTimer);
@@ -97,7 +102,7 @@ export default function ExploreVehicle() {
   };
 
   return (
-    <section className="fixed inset-0 z-[21] text-white" role="dialog" aria-modal="true" aria-label="Explore AERION ONE in 360 degrees">
+    <section className="fixed inset-0 z-[21] text-white" role="dialog" aria-modal="true" aria-label="Explorar AERION ONE en 360 grados">
       {/* This transparent surface drives the camera; controls live above it. */}
       <div
         className="absolute inset-0 touch-none cursor-grab active:cursor-grabbing"
@@ -125,11 +130,12 @@ export default function ExploreVehicle() {
 
       <div className="pointer-events-none absolute inset-x-0 top-0 z-[22] flex items-start justify-between px-5 pt-[max(1.25rem,env(safe-area-inset-top))] sm:px-10 sm:pt-7">
         <div className="explore-chrome pointer-events-auto max-w-[230px] border border-white/20 bg-black/30 px-4 py-3 backdrop-blur-sm sm:max-w-none">
-          <p className="font-mono-tech text-[12px] tracking-[0.35em] text-ion">AERION ONE / SHOWROOM</p>
+          <p className="font-mono-tech text-[12px] tracking-[0.35em] text-ion">AERION ONE / EXPOSICIÓN</p>
           <p className="mt-1.5 font-display text-sm font-bold tracking-wide">{cabin ? "CABINA AUTÓNOMA" : "CONCESIONARIO — 360°"}</p>
           <p className="mt-2 text-xs text-white/80">{cabin ? "Sin volante · pantallas integradas" : "Abre las puertas y descubre el interior"}</p>
         </div>
         <button
+          ref={closeButton}
           onClick={() => { setExplore(false); setHotspot(null); }}
           className="pointer-events-auto explore-close flex h-11 items-center gap-3 border border-white/25 bg-black/30 px-4 font-mono-tech text-[12px] tracking-[0.28em] uppercase backdrop-blur-sm transition-colors hover:border-ion hover:text-ion"
           data-cursor
@@ -145,7 +151,7 @@ export default function ExploreVehicle() {
             key={hotspot.id}
             onClick={() => pickHotspot(hotspot.id)}
             className={`explore-pin absolute ${PIN_POSITIONS[i]} h-7 w-7 -translate-x-1/2 -translate-y-1/2 rounded-full border border-ion/75 bg-[#071016]/70 text-[12px] text-ion backdrop-blur-sm`}
-            aria-label={`Inspect ${hotspot.title}`}
+            aria-label={`Ver ${hotspot.title}`}
           >
             <span className="absolute inset-[8px] rounded-full bg-ion" />
           </button>
@@ -184,17 +190,17 @@ export default function ExploreVehicle() {
         {selected && <>
           <div className="flex items-start justify-between gap-5">
             <div>
-              <p className="font-mono-tech text-[12px] tracking-[0.3em] text-ion">{selected.label} / COMPONENT</p>
+              <p className="font-mono-tech text-[12px] tracking-[0.3em] text-ion">{selected.label} / COMPONENTE</p>
               <h2 className="mt-1.5 font-display text-xl font-extrabold">{selected.title}</h2>
             </div>
-            <button onClick={reset} className="font-mono-tech text-[12px] tracking-[0.22em] text-white/65 hover:text-ion">RESET</button>
+            <button onClick={reset} className="font-mono-tech text-[12px] tracking-[0.22em] text-white/65 hover:text-ion">VOLVER</button>
           </div>
           <p className="mt-3 text-[13px] leading-relaxed text-white/75">{selected.body}</p>
         </>}
       </aside>
 
       <div className="sr-only">
-        <p>Explore AERION ONE components.</p>
+        <p>Componentes de AERION ONE.</p>
         {VEHICLE_HOTSPOTS.map((hotspot) => <button key={hotspot.id} onClick={() => pickHotspot(hotspot.id)}>{hotspot.title}</button>)}
       </div>
     </section>

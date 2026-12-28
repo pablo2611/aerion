@@ -2,7 +2,7 @@ import bpy
 from pathlib import Path
 root=Path('C:/Users/pabli/Documents/Codex/2026-10-06/us/work/aerion')
 bpy.ops.object.select_all(action='SELECT');bpy.ops.object.delete(use_global=False)
-bpy.ops.import_scene.gltf(filepath=str(root/'public/environment/boulder_01.glb'))
+bpy.ops.import_scene.gltf(filepath=str(root/'assets-source/environment/boulder_01.glb'))
 for o in list(bpy.context.scene.objects):
  if o.type!='MESH':continue
  bpy.context.view_layer.objects.active=o

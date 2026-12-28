@@ -16,6 +16,7 @@ Una experiencia de gran turismo eléctrico, diseñada para explorar un vehículo
 - **Carretera en movimiento:** cámara 360° con arrastre, scroll y teclado; ruedas animadas, velocidad gradual y pausa.
 - **Nitro de concepto:** impulso de 7 segundos hasta 460 km/h, siete marchas virtuales con bajadas de revoluciones y golpes de escape, toma automática de las llamas 3D y regreso a tu cámara anterior. Crucero regulable hasta 420 km/h; récord de velocidad visible. Es un paquete deportivo ficticio de la simulación.
 - **Tu color:** ocho pinturas, acabados, interiores y firmas luminosas en vivo.
+- **Tu diseño se guarda y se comparte:** la configuración permanece en el navegador y «Compartir mi AERION» crea un enlace que la reproduce. No hay reservas ni se recogen datos.
 - **Llantas intercambiables:** AeroBlade de cinco brazos, Turbine, Monolith perforada y Vector RS de radios dobles. Cambian la geometría real conservando el mismo diámetro, ancho y neumático.
 - **Sonido:** dos modos que responden a velocidad y nitro: Carrera usa una grabación de motor y Eléctrico usa sonido digital. El motor conserva ralentí al detener el coche y se activa al entrar a carretera. La música baja al 8% y tiene control independiente de 0 a 30%; recupera su volumen al salir.
 - **Asistente en la pantalla del coche:** controles anclados a la pantalla 3D, con preguntas por micrófono, botones o entrada escrita y respuestas habladas en español. Consulta velocidad, batería, autonomía, temperaturas, motor, llantas y recorrido; ajusta velocidad, faros, volumen y piloto. Prueba «¿cómo está el motor?» o «pon la velocidad a 420». La música y el motor bajan mientras escuchas una respuesta o usas el micrófono.
@@ -41,18 +42,20 @@ Si no escuchas el motor, comprueba que la pestaña no esté silenciada y que el 
 ```sh
 npm ci
 npm run dev
-npx tsc --noEmit
-npm run test:cabin
+npm run typecheck
+npm test
 npm run build
 ```
 
 React 19 · TypeScript · Three.js · React Three Fiber · GSAP · Web Audio · Web Speech.
 
-El modelo comprimido Draco/KTX2 y sus texturas se sirven desde este repositorio. Los decodificadores se cargan desde sus CDN originales. El render limita la densidad de píxeles, adapta partículas al dispositivo, comparte materiales y se suspende cuando la pestaña está oculta. Los postes de carretera utilizan instancias y el código 3D se entrega en un archivo independiente con caché.
+El modelo comprimido Draco/KTX2 y sus texturas se sirven desde este repositorio. Los decodificadores y las tipografías también se sirven desde aquí: el coche no depende de servidores externos. Solo los dos vídeos de ambiente vienen de Pexels, con una imagen local de respaldo. El render limita la densidad de píxeles, adapta partículas al dispositivo, comparte materiales y se suspende cuando la pestaña está oculta. Los postes de carretera utilizan instancias y el código 3D se descarga aparte, después de mostrar los textos y controles. El paisaje espera a que el coche esté listo.
 
 ## Créditos
 
 Car Concept © 2024 Darmstadt Graphics Group GmbH, por Eric Chadwick — [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [Modelo original](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept). Se modificaron materiales, luces, cámaras y movimiento; los logotipos de Khronos y 3D Commerce no se muestran. Detalles en [CREDITS](public/models/CREDITS.md).
+
+Tipografías: Syne, Space Grotesk e IBM Plex Mono (SIL OFL 1.1). `src/fonts/aerion-display-800.woff2` es Syne ExtraBold con los trazos superpuestos unificados.
 
 Imágenes de concepto incluidas en el proyecto original. Referencias y video: Pexels, acreditados en la web. Música ambiental original sintetizada para estos proyectos.
 

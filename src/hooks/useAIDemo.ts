@@ -30,13 +30,13 @@ export function useAIDemo() {
       sonic.respond(action);
       if (action === "night") {
         runtime.lightState.ambient = 0.24;
-        current.setConfig({ signature: "ion", uiTheme: "ion", interior: "graphite" });
+        current.setConfig({ signature: "ion", uiTheme: "ion" });
       }
       if (action === "range") current.setConfig({ uiTheme: "energy" });
       if (action === "autonomous") current.setConfig({ signature: "daylight", uiTheme: "vision" });
       if (action === "relax") {
         runtime.lightState.ambient = 0.68;
-        current.setConfig({ signature: "solar", uiTheme: "warm", interior: "alabaster" });
+        current.setConfig({ signature: "solar", uiTheme: "warm" });
       }
       sonic.blip();
     }, 1750));

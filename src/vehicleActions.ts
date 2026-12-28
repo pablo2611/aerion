@@ -2,6 +2,13 @@ import { runtime, useExperience } from './store';
 import { detectedActors } from './traffic';
 import { sonic } from './audio';
 
+/** One entry to the road: resets the record and starts the engine from the user's gesture. */
+export function enterRoad() {
+  runtime.driving=true;runtime.peakSpeed=0;
+  sonic.setDrivingMix(true);
+  useExperience.setState({driving:true,exploreOpen:false});
+  if(!useExperience.getState().audioOn)void sonic.toggle().then(audioOn=>useExperience.setState({audioOn}));
+}
 /** Shared by voice and buttons so neither can bypass traffic or boost limits. */
 export function changeVehicleLane(direction:'left'|'right'):string {
   if(!runtime.driving||useExperience.getState().drivingPaused)return 'Reanuda el recorrido antes de cambiar de carril.';

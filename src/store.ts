@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { loadConfig, saveConfig } from "./data/savedConfig";
 
 /* ------------------------------------------------------------------ */
 /*  Global store (React state) + runtime (mutable, frame-level data)   */
@@ -25,8 +26,8 @@ export const runtime = {
   /** measured track bounds for global progress */
   trackStart: 0,
   trackEnd: 1,
-  /** light system state, written by Night controls, read by the car */
-  lightState: { head: 0, tail: 0, ambient: 0.55, sig: "#5fe8ff" },
+  /** cabin light, written by the Night controls, read by the car */
+  lightState: { ambient: 0.55 },
   /** reduced motion flag mirrored for the render loop */
   reduced: false,
   quality: "HIGH" as Quality,
@@ -206,13 +207,17 @@ export const useExperience = create<ExperienceState>((set) => ({
   setShowroomWheels: (rolling) => set({ showroomWheels: rolling }),
   aiAction: "idle",
   aiStage: "ready",
-  config: { paint: "ion", finish: "mirror", wheel: "aeroblade", wheelFinish: "graphite", signature: "ion", interior: "graphite", caliper: "ion", uiTheme: "ion" },
+  config: { paint: "ion", finish: "mirror", wheel: "aeroblade", wheelFinish: "graphite", signature: "ion", interior: "graphite", caliper: "ion", uiTheme: "ion", ...loadConfig() },
   setBooted: (b) => set({ booted: b }),
   setModelReady: (b) => set({ modelReady: b }),
   setPhase: (p) => set((s) => (s.phase === p ? s : { phase: p })),
   toggleAudio: () => set((s) => ({ audioOn: !s.audioOn })),
   setMenu: (open) => set({ menuOpen: open }),
-  setConfig: (patch) => set((s) => ({ config: { ...s.config, ...patch } })),
+  setConfig: (patch) => set((s) => {
+    const config = { ...s.config, ...patch };
+    saveConfig(config);
+    return { config };
+  }),
   setExplore: (open) => set({ exploreOpen: open, activeHotspot: null, cabinView: false, doorsOpen: false }),
   setHotspot: (id) => set({ activeHotspot: id }),
   setAIAction: (action) => set({ aiAction: action }),

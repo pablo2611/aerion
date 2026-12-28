@@ -8,7 +8,7 @@ import { useAIDemo } from '../hooks/useAIDemo';
 import { useCampaignMotion } from '../hooks/useCampaignMotion';
 import { setVehicleView, useExperience } from '../store';
 
-const STAGE_LABELS = { ready: 'Ready', listening: 'Listening', processing: 'Processing', responding: 'Responding' };
+const STAGE_LABELS = { ready: 'Listo', listening: 'Escuchando', processing: 'Procesando', responding: 'Respondiendo' };
 
 export default function Interior() {
   const root = useRef<HTMLDivElement>(null);
@@ -25,8 +25,8 @@ export default function Interior() {
       <div ref={root} className={`campaign-section ai-theme-${config.uiTheme}`}>
         <div className="campaign-heading" data-motion-enter>
           <div>
-            <h2 className="font-display">TALK TO<br />THE DRIVE.</h2>
-            <p>Local voice assistant · concept demo</p>
+            <h2 className="font-display">HABLA CON<br />EL VIAJE.</h2>
+            <p>Asistente de voz local · demostración</p>
           </div>
           <AIEcosystem />
         </div>
@@ -38,7 +38,7 @@ export default function Interior() {
                 srcSet={`${import.meta.env.BASE_URL}images/aerion-cabin-640.webp 640w, ${import.meta.env.BASE_URL}images/aerion-cabin-1280.webp 1280w`}
                 sizes="(min-width: 1600px) 880px, (min-width: 1000px) 58vw, 100vw"
                 width={1280} height={720} loading="lazy" decoding="async"
-                alt="A driver inside AERION ONE speaking with the integrated AERION intelligence"
+                alt="Una persona en la cabina de AERION ONE habla con el asistente integrado"
               />
               <figcaption>Una cabina sin volante. La conversación forma parte del viaje.</figcaption>
             </figure>
@@ -59,7 +59,7 @@ export default function Interior() {
             <div className="campaign-hmi" data-stage={aiStage}>
               <div className="campaign-hmi-status">
                 <span><i className={`ai-status-dot ai-status-${aiStage}`} aria-hidden="true" />{STAGE_LABELS[aiStage]}</span>
-                <span>AERION / CABIN</span>
+                <span>AERION / CABINA</span>
               </div>
               <div data-motion-loop className={`ai-waveform campaign-waveform ${aiStage === 'listening' || aiStage === 'responding' ? 'is-listening' : ''}`} aria-hidden="true">
                 {Array.from({ length: 28 }, (_, i) => <span key={i} style={{ animationDelay: `${i * 42}ms`, height: `${18 + ((i * 13) % 70)}%` }} />)}

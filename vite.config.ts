@@ -11,7 +11,8 @@ const __dirname = path.dirname(__filename);
 export default defineConfig({
   base: process.env.GITHUB_ACTIONS ? "/aerion/" : "/",
   plugins: [react(), tailwindcss()],
-  build: { rollupOptions: { output: { manualChunks: { three: ["three", "@react-three/fiber", "@react-three/drei", "@react-three/postprocessing"] } } } },
+  // Three.js travels only in the lazy Scene chunk; a manual chunk would pull React into it.
+  build: { chunkSizeWarningLimit: 1600 },
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "src"),

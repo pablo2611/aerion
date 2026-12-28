@@ -1,26 +1,23 @@
 /* ------------------------------------------------------------------ */
 /*  AERION — brand, copy, specs and product data (single source)      */
-/*  In production this module would hydrate from the FastAPI backend  */
-/*  (GET /api/aerion/manifest). Everything here is static, versioned  */
-/*  and typed so the swap is trivial.                                 */
 /* ------------------------------------------------------------------ */
 
 export const BRAND = {
   name: "AERION",
   model: "AERION ONE",
   tagline: "THE AIR, ENGINEERED.",
-  premiere: "WORLD PREMIERE — GENOA 2027",
+  premiere: "ESTRENO MUNDIAL — GÉNOVA 2027",
   intro:
-    "A zero-emission grand tourer of 1,340 hp, 0.197 drag and 705 km of autonomy. No noise. No compromise. Only air, moving.",
+    "Un gran turismo eléctrico de 1.340 hp, Cx de 0,197 y 705 km de autonomía. Sin ruido. Sin concesiones. Solo aire en movimiento.",
   priceBase: 148900,
 };
 
 export const NAV_LINKS = [
-  { id: "design", label: "Design" },
-  { id: "performance", label: "Performance" },
-  { id: "intelligence", label: "Technology" },
+  { id: "design", label: "Diseño" },
+  { id: "performance", label: "Prestaciones" },
+  { id: "intelligence", label: "Tecnología" },
   { id: "interior", label: "Interior" },
-  { id: "configurator", label: "Configure" },
+  { id: "configurator", label: "Configurar" },
 ];
 
 /* Chapter order — must match DOM sections (data-chapter)              */
@@ -47,15 +44,15 @@ export interface ChapterMeta {
 }
 
 export const CHAPTERS: ChapterMeta[] = [
-  { id: "design", index: "01", label: "DESIGN", theme: "light", height: "190vh" },
-  { id: "aero", index: "02", label: "AERODYNAMICS", theme: "dark", height: "170vh" },
-  { id: "performance", index: "03", label: "PERFORMANCE", theme: "dark", height: "175vh" },
-  { id: "battery", index: "04", label: "IONVAULT 120", theme: "dark", height: "165vh" },
-  { id: "interior", index: "05", label: "THE QUIET ROOM", theme: "dark", height: "185vh" },
-  { id: "intelligence", index: "06", label: "HALOMIND", theme: "dark", height: "170vh" },
-  { id: "night", index: "07", label: "LUMENSIG", theme: "dark", height: "170vh" },
-  { id: "configurator", index: "08", label: "CONFIGURE", theme: "light", height: "200vh" },
-  { id: "finale", index: "09", label: "AERION ONE", theme: "dark", height: "165vh" },
+  { id: "design", index: "01", label: "Diseño", theme: "light", height: "190vh" },
+  { id: "aero", index: "02", label: "Aerodinámica", theme: "dark", height: "170vh" },
+  { id: "performance", index: "03", label: "Prestaciones", theme: "dark", height: "175vh" },
+  { id: "battery", index: "04", label: "Batería", theme: "dark", height: "165vh" },
+  { id: "interior", index: "05", label: "Interior", theme: "dark", height: "185vh" },
+  { id: "intelligence", index: "06", label: "Tecnología", theme: "dark", height: "170vh" },
+  { id: "night", index: "07", label: "Iluminación", theme: "dark", height: "170vh" },
+  { id: "configurator", index: "08", label: "Configurar", theme: "light", height: "200vh" },
+  { id: "finale", index: "09", label: "Tu AERION", theme: "dark", height: "165vh" },
 ];
 
 export const SPEC = {
@@ -77,107 +74,76 @@ export const SPEC = {
 
 export const COPY = {
   design: {
-    kicker: "FORM IS THE FIRST TECHNOLOGY",
-    title: ["SCULPTED", "FROM", "SILENCE."],
-    body: "A monolithic CarbonWeave body, one continuous surface from nose to tail. Every millimetre is negotiated with the wind — the result is a proportion that reads fast even at a standstill.",
+    kicker: "LA FORMA ES LA PRIMERA TECNOLOGÍA",
+    title: ["ESCULPIDO", "EN", "SILENCIO."],
+    body: "Una carrocería monolítica de CarbonWeave, una sola superficie continua del morro a la cola. Cada milímetro se negocia con el viento: el resultado es una proporción que parece rápida incluso en reposo.",
     facts: [
-      { k: "LENGTH", v: "4,710 MM" },
-      { k: "DRY MASS", v: "2,090 KG" },
-      { k: "DRAG", v: "0.197 Cd" },
-      { k: "BODY", v: "CARBONWEAVE" },
+      { k: "LONGITUD", v: "4.710 MM" },
+      { k: "PESO EN SECO", v: "2.090 KG" },
+      { k: "AERODINÁMICA", v: "0,197 Cx" },
+      { k: "CARROCERÍA", v: "CARBONO" },
     ],
     hotspots: [
       {
-        title: "AeroWeave nose",
-        body: "The splitter and canards move 4 mm with speed, holding the front axle planted while the Cd drops below 0.20.",
+        title: "Morro AeroWeave",
+        body: "El splitter y los canards se mueven 4 mm con la velocidad: el eje delantero queda firme y el Cx baja de 0,20.",
       },
       {
-        title: "CarbonWeave shell",
-        body: "One-piece carbon monocoque with an internal titanium lattice. Torsional rigidity of 41,000 Nm/°.",
+        title: "Estructura CarbonWeave",
+        body: "Monocasco de carbono de una pieza con entramado interior de titanio. Rigidez torsional de 41.000 Nm/°.",
       },
       {
         title: "Photon Tail",
-        body: "A full-width 1.9 m light bar. It signs the car in any condition — brake, turn, and charge states included.",
+        body: "Una barra de luz de 1,9 m a todo lo ancho. Firma el coche en cualquier situación: freno, giro y carga.",
       },
     ],
   },
   aero: {
-    kicker: "AIR, MANAGED",
-    title: ["NOTHING", "TO FIGHT."],
-    body: "AeroWeave is an active aero system: twelve moving surfaces read 64 pressure points 200 times a second. The car is never static — it is constantly negotiating with the air around it.",
+    title: ["NADA QUE", "COMBATIR."],
+    body: "AeroWeave es aerodinámica activa: doce superficies móviles leen 64 puntos de presión 200 veces por segundo. El coche nunca está quieto: negocia sin parar con el aire que lo rodea.",
     live: [
-      { k: "DRAG COEFFICIENT", v: "0.197" },
-      { k: "REAR WING", v: "0° → 27°" },
-      { k: "ACTIVE SURFACES", v: "12" },
-      { k: "DOWNSFORCE @ 250", v: "940 KG" },
+      { id: "drag", k: "COEFICIENTE AERODINÁMICO", v: 0.197, dec: 3 },
+      { id: "wing", k: "ALERÓN TRASERO", v: 27, dec: 0 },
+      { id: "surfaces", k: "SUPERFICIES ACTIVAS", v: 12, dec: 0 },
+      { id: "downforce", k: "CARGA A 250 KM/H", v: 940, dec: 0, unit: "KG" },
     ],
   },
   performance: {
-    kicker: "TRIAX VORTECH DRIVE",
-    title: ["THREE", "MOTORS.", "ONE", "INTENT."],
-    body: "Two rear Vortex-axial motors and one front, vectored by PulseVector in 4 ms. Torque is not applied — it is redirected, corner by corner, 1,000 times a second.",
+    title: ["TRES MOTORES.", "UNA INTENCIÓN."],
+    body: "Dos motores axiales Vortex detrás y uno delante, coordinados por PulseVector en 4 ms. El par no se aplica: se redirige, curva a curva, 1.000 veces por segundo.",
     readouts: [
-      { k: "POWER", v: SPEC.power, unit: "HP" },
-      { k: "TORQUE", v: SPEC.torque, unit: "NM" },
+      { k: "POTENCIA", v: SPEC.power, unit: "HP" },
+      { k: "PAR", v: SPEC.torque, unit: "NM" },
       { k: "0–100 KM/H", v: SPEC.zero100, unit: "S", dec: 1 },
-      { k: "V-MAX", v: SPEC.topSpeed, unit: "KM/H" },
+      { k: "VEL. MÁXIMA", v: SPEC.topSpeed, unit: "KM/H" },
     ],
   },
   battery: {
-    kicker: "IONVAULT 120",
-    title: ["ENERGY,", "ARCHITECTED."],
-    body: "A 120 kWh structural pack, flat under the cabin, cooled by the CryoLoop — a closed dielectric circuit that holds every cell between 24 and 34 °C from −15 to 45 °C ambient.",
+    title: ["ENERGÍA CON", "ARQUITECTURA."],
+    body: "Una batería estructural de 120 kWh, plana bajo la cabina y refrigerada por CryoLoop: un circuito dieléctrico cerrado que mantiene cada celda entre 24 y 34 °C con temperaturas exteriores de −15 a 45 °C.",
     rows: [
-      { k: "CAPACITY", v: "120 KWH" },
-      { k: "RANGE (WLTP)", v: "705 KM" },
-      { k: "ARCHITECTURE", v: "800 V" },
+      { k: "CAPACIDAD", v: "120 KWH" },
+      { k: "AUTONOMÍA (WLTP)", v: "705 KM" },
+      { k: "ARQUITECTURA", v: "800 V" },
       { k: "10 → 80 %", v: "18 MIN" },
-      { k: "THERMAL", v: "CRYOLOOP" },
+      { k: "TÉRMICA", v: "CRYOLOOP" },
     ],
-  },
-  interior: {
-    kicker: "THE QUIET ROOM",
-    title: ["YOU DON'T ENTER.", "YOU ARE RECEIVED."],
-    body: "A HoloDeck display floats 53 inches across the dash. AuraWeave traces 256 zones of light. SoundVault cancels the road before you hear it.",
-    details: [
-      { k: "HOLODECK", v: "53\" PANORAMIC DISPLAY" },
-      { k: "AURAWEAVE", v: "256-ZONE AMBIENT LIGHT" },
-      { k: "SOUNDVAULT", v: "24-SPK ACOUSTIC CANCELLING" },
-      { k: "CABIN NOISE @ 140", v: "61 DB" },
-    ],
-  },
-  intelligence: {
-    kicker: "HALOMIND",
-    title: ["THE CAR SEES", "AROUND CORNERS."],
-    body: "Twelve cameras, five radars and three LiDAR form a continuous 360° model of the world, refreshed at 30 Hz. Neural Path predicts the traffic you haven't seen yet.",
-    sensors: [
-      { k: "CAMERAS", v: "12" },
-      { k: "RADARS", v: "5" },
-      { k: "LIDAR", v: "3 × 250 M" },
-      { k: "FUSION", v: "30 HZ" },
-    ],
-    status: "ENVIRONMENT MAPPED — 360° / NEURAL PATH ACTIVE",
   },
   night: {
-    kicker: "LUMENSIG LIGHT SYSTEM",
-    title: ["A LANGUAGE", "IN LIGHT."],
-    body: "The LumenSig headlight throws 320 m of adaptive beam and maps traffic in real time. The Photon Tail signs everything — and you choose its voice.",
-    note: "SIGNATURE & AMBIENT ARE LIVE — THE CAR IS LISTENING TO YOUR INPUTS.",
+    title: ["UN LENGUAJE", "DE LUZ."],
+    body: "Los faros LumenSig proyectan 320 m de haz adaptativo y leen el tráfico en tiempo real. El Photon Tail lo firma todo, y tú eliges su voz.",
+    note: "LA FIRMA Y LA LUZ AMBIENTE SE APLICAN AL COCHE EN VIVO.",
   },
   configurator: {
-    kicker: "MAKE IT YOURS",
-    title: ["YOUR ONE.", "NO OTHERS."],
-    body: "Every choice is rendered live on the vehicle. This is not a preview — this is the car.",
-    delivery: "ESTIMATED DELIVERY — 2027",
-    reserve: "RESERVE THE EXPERIENCE",
+    delivery: "PRECIO DE CONCEPTO",
+    done: "VER MI AERION",
   },
   finale: {
-    title: ["AERION", "ONE"],
-    tag: BRAND.tagline,
-    body: "The air, engineered. Reserve your experience — a private session, the car, and an hour with no ceiling.",
-    cta: "RESERVE THE EXPERIENCE",
-    ctaDone: "REQUEST RECEIVED — AERION WILL CONTACT YOU",
-    back: "BACK TO THE TOP",
+    body: "Este es el AERION que has creado. Se guarda en este navegador y puedes compartirlo con un enlace.",
+    share: "COMPARTIR MI AERION",
+    copied: "✓ ENLACE COPIADO",
+    edit: "SEGUIR CONFIGURANDO",
+    note: "AERION ONE es un concepto ficticio: no está a la venta ni admite reservas.",
   },
 };
 
@@ -193,14 +159,14 @@ export interface PaintOption {
   price: number;
 }
 export const PAINTS: PaintOption[] = [
-  { id: "obsidian", name: "Obsidian Black", hex: "#080b10", metal: 0.72, rough: 0.13, clear: 1.0, price: 0 },
-  { id: "silver", name: "Liquid Silver", hex: "#b9c3cc", metal: 0.96, rough: 0.17, clear: 0.92, price: 900 },
-  { id: "ion", name: "AERION Blue", hex: "#155cc8", metal: 0.76, rough: 0.14, clear: 1.0, price: 1200 },
-  { id: "pearl", name: "Pearl White", hex: "#edece4", metal: 0.38, rough: 0.2, clear: 1.0, price: 1100 },
-  { id: "titanium", name: "Titanium Graphite", hex: "#434b54", metal: 0.9, rough: 0.25, clear: 0.78, price: 1200 },
-  { id: "crimson", name: "Crimson Pulse", hex: "#a40e22", metal: 0.7, rough: 0.15, clear: 1.0, price: 1400 },
-  { id: "emerald", name: "Emerald Mist", hex: "#176552", metal: 0.72, rough: 0.19, clear: 0.95, price: 1500 },
-  { id: "bronze", name: "Solar Bronze", hex: "#9a5129", metal: 0.88, rough: 0.2, clear: 0.86, price: 1500 },
+  { id: "obsidian", name: "Negro Obsidiana", hex: "#080b10", metal: 0.72, rough: 0.13, clear: 1.0, price: 0 },
+  { id: "silver", name: "Plata Líquida", hex: "#b9c3cc", metal: 0.96, rough: 0.17, clear: 0.92, price: 900 },
+  { id: "ion", name: "Azul AERION", hex: "#155cc8", metal: 0.76, rough: 0.14, clear: 1.0, price: 1200 },
+  { id: "pearl", name: "Blanco Perla", hex: "#edece4", metal: 0.38, rough: 0.2, clear: 1.0, price: 1100 },
+  { id: "titanium", name: "Grafito Titanio", hex: "#434b54", metal: 0.9, rough: 0.25, clear: 0.78, price: 1200 },
+  { id: "crimson", name: "Rojo Carmesí", hex: "#a40e22", metal: 0.7, rough: 0.15, clear: 1.0, price: 1400 },
+  { id: "emerald", name: "Verde Esmeralda", hex: "#176552", metal: 0.72, rough: 0.19, clear: 0.95, price: 1500 },
+  { id: "bronze", name: "Bronce Solar", hex: "#9a5129", metal: 0.88, rough: 0.2, clear: 0.86, price: 1500 },
 ];
 
 export interface FinishOption {
@@ -212,9 +178,9 @@ export interface FinishOption {
   price: number;
 }
 export const FINISHES: FinishOption[] = [
-  { id: "mirror", name: "Mirror Clearcoat", metal: 1.0, rough: 0.18, clear: 1.0, price: 0 },
-  { id: "satin", name: "Satin Carbon", metal: 0.7, rough: 0.5, clear: 0.25, price: 1900 },
-  { id: "forge", name: "Forged Titanium", metal: 1.0, rough: 0.38, clear: 0.05, price: 3200 },
+  { id: "mirror", name: "Espejo", metal: 1.0, rough: 0.18, clear: 1.0, price: 0 },
+  { id: "satin", name: "Satinado", metal: 0.7, rough: 0.5, clear: 0.25, price: 1900 },
+  { id: "forge", name: "Forjado", metal: 1.0, rough: 0.38, clear: 0.05, price: 3200 },
 ];
 
 export interface WheelOption {
@@ -230,10 +196,10 @@ export const WHEELS: WheelOption[] = [
 ];
 
 export const WHEEL_FINISHES = [
-  { id: "black", name: "Gloss Black", hex: "#11161c", rough: 0.12 },
-  { id: "silver", name: "Machined Silver", hex: "#c1cbd4", rough: 0.18 },
-  { id: "graphite", name: "Graphite", hex: "#505b66", rough: 0.26 },
-  { id: "titanium", name: "Titanium", hex: "#8d9298", rough: 0.22 },
+  { id: "black", name: "Negro Brillo", hex: "#11161c", rough: 0.12 },
+  { id: "silver", name: "Plata Mecanizada", hex: "#c1cbd4", rough: 0.18 },
+  { id: "graphite", name: "Grafito", hex: "#505b66", rough: 0.26 },
+  { id: "titanium", name: "Titanio", hex: "#8d9298", rough: 0.22 },
 ] as const;
 
 export interface SignatureOption {
@@ -242,8 +208,8 @@ export interface SignatureOption {
   hex: string;
 }
 export const SIGNATURES: SignatureOption[] = [
-  { id: "ion", name: "Ion Cyan", hex: "#5fe8ff" },
-  { id: "daylight", name: "Daylight", hex: "#eef7ff" },
+  { id: "ion", name: "Cian Ion", hex: "#5fe8ff" },
+  { id: "daylight", name: "Luz de Día", hex: "#eef7ff" },
   { id: "solar", name: "Solar", hex: "#ff5a2a" },
 ];
 
@@ -255,9 +221,9 @@ export interface InteriorOption {
   price: number;
 }
 export const INTERIORS: InteriorOption[] = [
-  { id: "graphite", name: "Graphite Weave", hex: "#1a2028", trim: "#a8b4c2", price: 0 },
-  { id: "alabaster", name: "Alabaster", hex: "#c7c7bd", trim: "#687887", price: 2500 },
-  { id: "oxide", name: "Oxide", hex: "#5e211b", trim: "#c2a38a", price: 2900 },
+  { id: "graphite", name: "Tejido Grafito", hex: "#1a2028", trim: "#a8b4c2", price: 0 },
+  { id: "alabaster", name: "Alabastro", hex: "#c7c7bd", trim: "#687887", price: 2500 },
+  { id: "oxide", name: "Óxido", hex: "#5e211b", trim: "#c2a38a", price: 2900 },
 ];
 
 export interface CaliperOption {
@@ -267,9 +233,9 @@ export interface CaliperOption {
   price: number;
 }
 export const CALIPERS: CaliperOption[] = [
-  { id: "ion", name: "Ion Cyan", hex: "#5fe8ff", price: 0 },
-  { id: "solar", name: "Solar Flare", hex: "#ff5a2a", price: 650 },
-  { id: "titanium", name: "Titanium", hex: "#b5bdc7", price: 750 },
+  { id: "ion", name: "Cian Ion", hex: "#5fe8ff", price: 0 },
+  { id: "solar", name: "Naranja Solar", hex: "#ff5a2a", price: 650 },
+  { id: "titanium", name: "Titanio", hex: "#b5bdc7", price: 750 },
 ];
 
 export interface VehicleHotspot {
@@ -280,12 +246,12 @@ export interface VehicleHotspot {
   view: "front" | "front3q" | "side" | "rear3q" | "rear" | "detail" | "interior";
 }
 export const VEHICLE_HOTSPOTS: VehicleHotspot[] = [
-  { id: "headlamp", label: "01", title: "LumenSig optic", body: "A 14-element micro-LED blade with a laser high-beam core. Its lens is flush-mounted inside the AeroWeave nose.", view: "detail" },
-  { id: "wheel", label: "02", title: "Vortex wheel", body: "22-inch forged monoblock geometry wraps a carbon-ceramic brake system with active temperature telemetry.", view: "front3q" },
-  { id: "aero", label: "03", title: "AeroWeave tail", body: "The rear diffuser and adaptive blade move as one calibrated surface, balancing drag and rear load in milliseconds.", view: "rear3q" },
-  { id: "battery", label: "04", title: "IonVault structure", body: "The 120 kWh pack is an active structural member, dropping the centre of gravity below the wheel hubs.", view: "side" },
-  { id: "sensor", label: "05", title: "Halo sensing", body: "A recessed forward LiDAR and radar aperture keep the surface clean while Halomind reads a 250-metre field.", view: "front" },
-  { id: "cabin", label: "06", title: "Quiet Room", body: "Low-set woven seats, the floating HoloDeck and a yoke are visible beneath a solar-control laminated canopy.", view: "interior" },
+  { id: "headlamp", label: "01", title: "Óptica LumenSig", body: "Una lámina micro-LED de 14 elementos con núcleo láser para la luz larga. La lente queda enrasada en el morro AeroWeave.", view: "detail" },
+  { id: "wheel", label: "02", title: "Rueda Vortex", body: "Llanta monobloque forjada de 22 pulgadas sobre frenos carbocerámicos con telemetría de temperatura activa.", view: "front3q" },
+  { id: "aero", label: "03", title: "Cola AeroWeave", body: "El difusor y la lámina adaptativa se mueven como una sola superficie y equilibran resistencia y carga trasera en milisegundos.", view: "rear3q" },
+  { id: "battery", label: "04", title: "Estructura IonVault", body: "La batería de 120 kWh forma parte de la estructura y baja el centro de gravedad por debajo de los bujes.", view: "side" },
+  { id: "sensor", label: "05", title: "Sensores Halo", body: "Un LiDAR y un radar frontales integrados mantienen limpia la superficie mientras Halomind lee 250 metros por delante.", view: "front" },
+  { id: "cabin", label: "06", title: "Cabina silenciosa", body: "Asientos tejidos a baja altura, pantalla HoloDeck flotante y ningún volante bajo una cúpula laminada con control solar.", view: "interior" },
 ];
 
 export function configPrice(cfg: { paint: string; finish: string; wheel: string; interior?: string; caliper?: string }): number {
@@ -302,16 +268,12 @@ export function configPrice(cfg: { paint: string; finish: string; wheel: string;
 export const MEDIA = {
   nightDrive: {
     src: "https://videos.pexels.com/video-files/9299639/9299639-hd_1920_1080_25fps.mp4",
-    poster:
-      "https://images.pexels.com/videos/9299639/pexels-photo-9299639.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=630&w=1200",
+    poster: `${import.meta.env.BASE_URL}images/aerion-road-ai-640.webp`,
     credit: "Rob Zohrab / Pexels",
   },
   speedStreaks: {
     src: "https://videos.pexels.com/video-files/39931590/17038370_1920_1080_30fps.mp4",
-    poster:
-      "https://images.pexels.com/videos/39931590/pexels-photo-39931590.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=630&w=1200",
+    poster: `${import.meta.env.BASE_URL}images/aerion-showroom-1280.webp`,
     credit: "Nicola Narracci / Pexels",
   },
-  cockpit: `${import.meta.env.BASE_URL}images/cockpit.jpg`,
-  detail: `${import.meta.env.BASE_URL}images/detail-light.jpg`,
 };

@@ -51,7 +51,7 @@ bpy.ops.export_scene.gltf(filepath=str(root/'public/environment/coastal-stage.gl
 # Web rendering instances these separately to recycle them along the moving road.
 for asset,count,spacing,z,scale in [('coastal_cliff_01',3,100,23,1),('pine_sapling_small',8,36,10,2.7),('boulder_01',2,120,-8.5,2.5)]:
  bpy.ops.object.select_all(action='DESELECT')
- bpy.ops.import_scene.gltf(filepath=str(root/'public/environment'/f'{asset}.glb'))
+ bpy.ops.import_scene.gltf(filepath=str((root/'assets-source/environment' if asset in ('pine_sapling_small','boulder_01') else root/'public/environment')/f'{asset}.glb'))
  originals=list(bpy.context.selected_objects)
  for o in originals:
   if o.parent is None:

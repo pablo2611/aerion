@@ -9,7 +9,7 @@ type Placement={x:number;z:number;scale:number;rotation:number};
 
 /** Imported Poly Haven meshes: shared textures and one draw per material. */
 function ImportedInstances({asset,placements}:{asset:string;placements:Placement[]}){
-  const {scene}=useGLTF(base+asset+'.glb');
+  const {scene}=useGLTF(base+asset+'.glb',false,false);
   const meshes=useRef<(THREE.InstancedMesh|null)[]>([]);
   const object=useMemo(()=>new THREE.Object3D(),[]);
   const lastDistance=useRef(NaN);
@@ -39,7 +39,7 @@ function ImportedInstances({asset,placements}:{asset:string;placements:Placement
 }
 
 function BlenderCoast(){
-  const {scene}=useGLTF(base+'coastal-stage.glb');
+  const {scene}=useGLTF(base+'coastal-stage.glb',false,false);
   const group=useRef<THREE.Group>(null);
   const wave=useMemo(()=>({value:0}),[]);
   const stage=useMemo(()=>{

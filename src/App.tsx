@@ -1,8 +1,7 @@
-import { Component, useEffect, type ReactNode } from "react";
+import { Component, Suspense, lazy, useEffect, type ReactNode } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import DriveControls from "./sections/DriveControls";
-import Scene from "./three/Scene";
 import Loader from "./sections/Loader";
 import Nav from "./sections/Nav";
 import Hero from "./sections/Hero";
@@ -22,6 +21,9 @@ import { CHAPTERS } from "./data/content";
 import { AERION_MODEL } from "./data/model";
 import { sonic } from "./audio";
 
+/* Three.js is most of the download: text and controls appear without waiting for it. */
+const Scene = lazy(() => import("./three/Scene"));
+
 gsap.registerPlugin(ScrollTrigger);
 
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
@@ -38,9 +40,7 @@ class SceneBoundary extends Component<{ children: ReactNode }, { err: boolean }>
   }
   render() {
     if (this.state.err)
-      return (
-        <div className="fixed inset-0 z-0 bg-[radial-gradient(ellipse_at_center,#0b1420_0%,#04060a_70%)]" aria-hidden="true" />
-      );
+      return null;
     return this.props.children;
   }
 }
@@ -51,11 +51,11 @@ function VehicleFallback() {
   return (
     <div
       className={`vehicle-fallback pointer-events-none fixed inset-0 z-[1] flex items-center justify-center transition-opacity duration-1000 ${ready && !failed ? "opacity-0" : "opacity-100"}`}
-      aria-hidden={ready}
+      aria-hidden="true"
     >
       <img
         src={AERION_MODEL.fallback}
-        alt="AERION ONE concept vehicle, front three-quarter studio view"
+        alt=""
         className="vehicle-fallback-image"
         loading="eager"
       />
@@ -65,6 +65,7 @@ function VehicleFallback() {
 
 export default function App() {
   const graphicsError = useExperience(s => s.graphicsError);
+  const modal = useExperience(s => s.exploreOpen || s.driving || s.menuOpen);
   /* ------------------- engine: scroll / pointer / device ------------- */
   useEffect(() => {
     const quality = detectQuality();
@@ -172,10 +173,10 @@ export default function App() {
   return (
     <>
       <a href="#design" className="skip-link">
-        Skip to content
+        Saltar al contenido
       </a>
       <SceneBoundary>
-        <Scene />
+        <Suspense fallback={null}><Scene /></Suspense>
       </SceneBoundary>
       <VehicleFallback />
       {graphicsError && <div className="graphics-recovery" role="status">
@@ -188,7 +189,7 @@ export default function App() {
       <Nav />
       <ExploreVehicle />
       <DriveControls />
-      <main className="relative z-10">
+      <main className="relative z-10" inert={modal}>
         <Hero />
         <Design />
         <Aero />
@@ -200,7 +201,7 @@ export default function App() {
         <Configurator />
         <Finale />
       </main>
-      <Footer />
+      <div inert={modal}><Footer /></div>
     </>
   );
 }

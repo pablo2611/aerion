@@ -124,7 +124,7 @@ class SonicCore {
       night: "Modo nocturno preparado. He reducido la luz de la cabina y seleccionado la firma azul. La ruta mostrada es una simulación.",
       range: "He abierto la vista de energía. En esta demostración, la propulsión representa el setenta y dos por ciento del consumo.",
       autonomous: "La vista conceptual muestra los límites del carril y los objetos de ejemplo. No es conducción autónoma real.",
-      relax: "Listo. Iluminación cálida, interior claro y una atmósfera más tranquila. Disfruta el camino.",
+      relax: "Listo. Iluminación cálida y una atmósfera más tranquila. Disfruta el camino.",
     };
     this.speak(responses[action] ?? "Listo.");
   }

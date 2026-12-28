@@ -20,7 +20,9 @@ ratio 0.06, error 0.025) and 512px WebP textures. Geometry is uncompressed GLB
 to avoid additional decoder downloads. The renderer shares model textures and
 uses instancing with fewer objects at lower quality settings.
 
-Assets are loaded only when entering the road view and are hosted with the site.
+Assets load once the car is ready and the browser is idle (or on entering the road
+on light devices) and are hosted with the site. Unused originals (HDR panorama,
+boulder_01, pine_sapling_small) live in `assets-source/environment/`.
 The original full-resolution model downloads are not distributed with this repo.
 
 ## Blender stage (2026-10-08)

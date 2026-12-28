@@ -1,8 +1,7 @@
 import { useRef } from "react";
-import { SectionShell, Kicker, Hotspot } from "../components/ui";
+import { SectionShell, Kicker, Headline, NextChapter, Hotspot } from "../components/ui";
 import { useReveal } from "../hooks/useReveal";
 import { COPY, CHAPTERS } from "../data/content";
-import { prefersReduced } from "../utils/motion";
 
 export default function Design() {
   const root = useRef<HTMLDivElement>(null);
@@ -14,24 +13,16 @@ export default function Design() {
       <div ref={root} className="relative h-full w-full px-5 sm:px-10">
         <div className="flex h-full flex-col justify-between pt-24 sm:pt-28">
           <div className="flex items-start justify-between">
-            <Kicker index="01" label="Design" data-rv="fade" />
-            <p className="hidden max-w-[190px] text-right font-mono-tech text-[12px] leading-relaxed tracking-[0.2em] opacity-60 md:block" data-rv="left">
+            <Kicker index="01" label="Diseño" data-rv="fade" />
+            <p className="hidden max-w-[190px] text-right font-mono-tech text-[12px] leading-relaxed tracking-[0.2em] opacity-75 md:block" data-rv="left">
               {c.kicker}
             </p>
           </div>
 
           <div className="grid grid-cols-12 items-end gap-x-6 gap-y-10">
-            <h2 className="col-span-12 font-display font-extrabold leading-[0.9] tracking-[-0.02em] lg:col-span-7">
-              <span className="block overflow-hidden">
-                <span className="block text-[15vw] lg:text-[10.5vw]" data-rv="up">{c.title[0]}</span>
-              </span>
-              <span className="block overflow-hidden">
-                <span className="block text-[15vw] text-outline lg:text-[10.5vw]" data-rv="up">{c.title[1]}</span>
-              </span>
-              <span className="block overflow-hidden">
-                <span className="block text-[15vw] lg:text-[10.5vw]" data-rv="up">{c.title[2]}</span>
-              </span>
-            </h2>
+              <div className="col-span-12 lg:col-span-7">
+            <Headline lines={c.title} outline={[1]} max="8vw" />
+              </div>
 
             <div className="col-span-12 space-y-6 lg:col-span-4 lg:col-start-9">
               <p className="max-w-sm text-[14px] leading-relaxed opacity-80" data-rv="up">
@@ -40,7 +31,7 @@ export default function Design() {
               <div className="grid grid-cols-2 gap-x-6">
                 {c.facts.map((f) => (
                   <div key={f.k} className="border-t border-line py-2.5" data-rv="fade">
-                    <p className="font-mono-tech text-[12px] tracking-[0.3em] opacity-55">{f.k}</p>
+                    <p className="font-mono-tech text-[12px] tracking-[0.3em] opacity-75">{f.k}</p>
                     <p className="mt-1 font-display text-sm font-bold tracking-wide">{f.v}</p>
                   </div>
                 ))}
@@ -50,13 +41,13 @@ export default function Design() {
                   <img
                     src={`${import.meta.env.BASE_URL}images/aerion-showroom-640.webp`}
                     width={640} height={360} decoding="async"
-                    alt="AERION ONE viewed from outside with its driver visible inside the illuminated cabin"
+                    alt="AERION ONE desde fuera, con el conductor visible en la cabina iluminada"
                     loading="lazy"
                     className="aspect-[16/9] w-full object-cover"
                   />
                 </div>
-                <figcaption className="mt-2 font-mono-tech text-[12px] tracking-[0.25em] opacity-55">
-                  HUMAN PRESENCE — CABIN PROFILE / NIGHT
+                <figcaption className="mt-2 font-mono-tech text-[12px] tracking-[0.25em] opacity-75">
+                  PRESENCIA HUMANA — CABINA / NOCHE
                 </figcaption>
               </figure>
             </div>
@@ -75,16 +66,7 @@ export default function Design() {
                 </details>
               ))}
             </div>
-            <button
-              onClick={() => document.getElementById("aero")?.scrollIntoView({ behavior: prefersReduced() ? "auto" : "smooth" })}
-              className="group flex items-center gap-3 font-mono-tech text-[12px] tracking-[0.3em] uppercase opacity-60 transition-opacity hover:opacity-100"
-              data-cursor
-              data-cursor-label="NEXT"
-              data-rv="fade"
-            >
-              Next — Aerodynamics
-              <span className="inline-block transition-transform duration-500 group-hover:translate-x-1.5">→</span>
-            </button>
+            <NextChapter to="aero" label="Aerodinámica" />
           </div>
         </div>
 

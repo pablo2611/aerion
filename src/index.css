@@ -1,8 +1,11 @@
 @import "tailwindcss";
 
+/* Syne ExtraBold (SIL OFL 1.1) sin trazos superpuestos, para poder dibujarla en contorno. */
+@font-face { font-family: "AERION Display"; src: url("./fonts/aerion-display-800.woff2") format("woff2"); font-weight: 800; font-display: swap; }
+
 @theme {
-  --font-display: "Syne", ui-sans-serif, system-ui, sans-serif;
-  --font-body: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "AERION Display", "Syne", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Space Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono-tech: "IBM Plex Mono", ui-monospace, "SFMono-Regular", monospace;
   --color-ink: #0b0d10;
   --color-paper: #f0efea;
@@ -150,10 +153,11 @@ img {
   background: linear-gradient(180deg, rgba(3, 4, 8, 0.2), transparent 32%, rgba(3, 4, 8, 0.54));
 }
 .vehicle-fallback-image {
-  width: min(100%, 1680px);
+  width: 100%;
   height: 100dvh;
-  object-fit: contain;
-  filter: saturate(0.72) contrast(1.08) brightness(0.72);
+  object-fit: cover;
+  object-position: 70% 50%;
+  filter: brightness(0.6);
 }
 .skip-link {
   position: fixed;
@@ -471,7 +475,7 @@ details summary::-webkit-details-marker {
   }
 }
 
-header { background: #05090e; border-bottom: 1px solid #ffffff14; }
+header { --fg:#f2f4f6; --bg-inv:#04060a; color:#f2f4f6; /* Casi opaca: si es opaca del todo, Chrome puede recortar el lienzo 3D por abajo. */ background: #05090ef7; border-bottom: 1px solid #ffffff14; }
 .drive-panel { color:#f4f7fa; background:#08121de8; padding:20px; border:1px solid #ffffff26; max-width:420px; }
 .drive-panel button,.voice-panel button { min-height:44px; padding:8px 14px; border:1px solid #5fe8ff66; }
 .drive-panel input { accent-color:#5fe8ff; width:100%; }
@@ -636,3 +640,35 @@ header { background: #05090e; border-bottom: 1px solid #ffffff14; }
 .campaign-section.ai-theme-energy {--campaign-accent:#b5f0cb;--campaign-surface:#0b2119;}
 
 .campaign-section [data-motion-loop]:not([data-loop-visible=true]), .campaign-section [data-motion-loop]:not([data-loop-visible=true]) * {animation-play-state:paused!important;}
+
+/* Titulares: la línea más larga cabe siempre en su columna. */
+.headline { container-type: inline-size; width: 100%; letter-spacing: -.02em; }
+.headline-line { display: block; white-space: nowrap; line-height: 1.04; font-size: min(12vw, calc(100cqw / (var(--chars) * 1.12))); }
+@media (min-width: 1024px) { .headline-line { font-size: min(var(--max), 15vh, calc(100cqw / (var(--chars) * 1.12))); } }
+
+/* Velo sobre el 3D: mantiene legible el texto que pasa por delante del coche. */
+.chapter-stage::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(0deg, #04060ae0, #04060a80 45%, #04060a26 75%); }
+#design .chapter-stage::before { background: linear-gradient(0deg, #d3d2caf2, #c4c3bab0 45%, #aaa99f33 75%); }
+#configurator .chapter-stage::before { background: linear-gradient(0deg, #c4c3bae6, #c4c3ba00 38%); }
+.configurator-tag { padding: 8px 12px; background: #f0efeaeb; }
+#finale .chapter-stage::before { background: radial-gradient(ellipse at center, #04060acc 20%, #04060a40 75%); }
+
+/* Sin 3D, los capítulos claros necesitan un fondo claro bajo su texto oscuro. */
+html[data-theme="light"] .vehicle-fallback { background: #aaa99f; }
+html[data-theme="light"] .vehicle-fallback-image, html[data-theme="light"] .vehicle-fallback::after { opacity: 0; }
+
+.configurator-zoom button { width: 44px; height: 44px; font-size: 20px; color: #0b0d10; background: #f0efea; border: 1px solid #0b0d1040; }
+.configurator-zoom button:hover { background: #fff; }
+.finale-summary { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 32px; margin-top: 24px; padding: 16px 0; border-block: 1px solid #ffffff33; }
+.finale-summary dt { font-size: 13px; opacity: .75; }
+.finale-summary dd { font-size: 15px; font-weight: 500; }
+.screen-ai-reply { height: 54px; margin-top: 8px; overflow-y: auto; font-size: 12px; line-height: 1.45; }
+@media (max-width: 767px) { .screen-ai-reply { height: 34px; margin-top: 2px; font-size: 11px; } }
+.font-display { font-feature-settings: "lnum"; }
+/* En móviles bajos el capítulo crece con su contenido en vez de recortarlo. */
+@media (max-width: 767px) {
+  .story-chapter:not(#configurator, #finale) > .chapter-stage { height: auto; overflow: clip; }
+  .story-chapter:not(#configurator, #finale) > .chapter-stage > div,
+  .story-chapter:not(#configurator, #finale) > .chapter-stage > div > .flex { height: auto; min-height: 100svh; }
+  .story-chapter:not(#configurator, #finale) > .chapter-stage > div > .flex { gap: 24px; padding-bottom: 16px; }
+}

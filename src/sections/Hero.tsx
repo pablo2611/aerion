@@ -1,14 +1,13 @@
-import { sonic } from "../audio";
+import { enterRoad } from "../vehicleActions";
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
-import { runtime, useExperience } from "../store";
+import { useExperience } from "../store";
 import { BRAND } from "../data/content";
 import { Magnetic } from "../components/ui";
 import { prefersReduced } from "../utils/motion";
 
 export default function Hero() {
   const ready = useExperience(s => s.modelReady);
-  const enterRoad = () => { runtime.driving = true; runtime.peakSpeed = 0; sonic.setDrivingMix(true); useExperience.setState({driving:true,exploreOpen:false}); if (!useExperience.getState().audioOn) void sonic.toggle().then(audioOn => useExperience.setState({audioOn})); };
   const booted = useExperience((s) => s.booted);
   const setExplore = useExperience((s) => s.setExplore);
   const root = useRef<HTMLDivElement>(null);
@@ -36,12 +35,12 @@ export default function Hero() {
     document.getElementById(id)?.scrollIntoView({ behavior: prefersReduced() ? "auto" : "smooth" });
 
   return (
-    <section id="top" className="relative h-[100dvh] min-h-[620px]" aria-label="AERION ONE — reveal">
+    <section id="top" className="relative h-[100dvh] min-h-[620px]" aria-label="AERION ONE — presentación">
       <div ref={root} className="pointer-events-none relative h-full px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(6rem,calc(env(safe-area-inset-top)+4.8rem))] sm:px-10 sm:pt-28">
         {/* meta lines */}
         <div className="flex items-start justify-between font-mono-tech text-[12px] tracking-[0.3em] opacity-70">
           <p className="hero-meta">{BRAND.premiere}</p>
-          <p className="hero-meta hidden sm:block">REVEAL — 00 / 09</p>
+          <p className="hero-meta hidden sm:block">PRESENTACIÓN — 00 / 09</p>
         </div>
 
         {/* The title is held in its own upper plane, preserving a wide central stage for the car. */}
@@ -60,7 +59,7 @@ export default function Hero() {
             <div className="hero-meta mt-2 flex items-center gap-3 font-mono-tech text-[12px] tracking-[0.38em] text-ion sm:mt-4 sm:text-[12px]">
               <span>ONE</span>
               <span className="h-px w-8 bg-ion/60 sm:w-14" />
-              <span>THE AIR, ENGINEERED</span>
+              <span lang="en">THE AIR, ENGINEERED</span>
             </div>
           </div>
         </div>
@@ -72,35 +71,35 @@ export default function Hero() {
               {BRAND.intro}
             </p>
             <div className="hero-meta pointer-events-auto mt-6 flex flex-wrap items-center gap-4">
-              <Magnetic as="button" onClick={() => setExplore(true)} className="btn-solid" data-cursor data-cursor-expand data-cursor-label="EXPLORE">
-                Explore vehicle
+              <Magnetic as="button" onClick={() => setExplore(true)} className="btn-solid" data-cursor data-cursor-expand>
+                Explorar el coche
               </Magnetic>
               <Magnetic as="button" onClick={() => go("configurator")} className="btn-ghost" data-cursor>
-                Configure yours
+                Configurar el mío
               </Magnetic>
             </div>
           </div>
           <div className="hero-meta pointer-events-auto flex max-w-[240px] flex-col items-start gap-3 md:hidden">
-            <p className="text-[12px] leading-relaxed opacity-75">A zero-emission grand tourer, engineered from air and light.</p>
-            <Magnetic as="button" onClick={() => setExplore(true)} className="btn-solid" data-cursor data-cursor-label="EXPLORE">
-              Explore vehicle
+            <p className="text-[12px] leading-relaxed opacity-75">Un gran turismo eléctrico hecho de aire y luz.</p>
+            <Magnetic as="button" onClick={() => setExplore(true)} className="btn-solid" data-cursor>
+              Explorar el coche
             </Magnetic>
             <Magnetic as="button" onClick={() => go("configurator")} className="btn-ghost" data-cursor>
-              Configure yours
+              Configurar el mío
             </Magnetic>
           </div>
           <button disabled={!ready} onClick={enterRoad} className="hero-meta pointer-events-auto btn-ghost shrink-0">Ver en carretera</button>
-          <div className="hero-meta hidden flex-col items-end gap-1.5 font-mono-tech text-[12px] tracking-[0.3em] opacity-60 xl:flex" aria-hidden="true">
-            <span>1,340 HP — TRIAX VORTECH</span>
+          <div className="hero-meta hidden flex-col items-end gap-1.5 font-mono-tech text-[12px] tracking-[0.3em] opacity-75 xl:flex" aria-hidden="true">
+            <span>1.340 HP — TRIAX VORTECH</span>
             <span>705 KM — IONVAULT 120</span>
-            <span>0.197 Cd — AEROWEAVE</span>
+            <span>0,197 Cx — AEROWEAVE</span>
           </div>
           <div className="hero-hint pointer-events-none absolute bottom-0 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2 opacity-0 sm:flex">
-            <span className="font-mono-tech text-[12px] tracking-[0.4em] opacity-60">SCROLL</span>
+            <span className="font-mono-tech text-[12px] tracking-[0.4em] opacity-75">DESLIZA</span>
             <span className="hero-line block h-10 w-px bg-current" />
           </div>
           <div className="hero-hint pointer-events-none flex flex-col items-center gap-1.5 opacity-0 sm:hidden" aria-hidden="true">
-            <span className="font-mono-tech text-[12px] tracking-[0.35em] opacity-55">SCROLL</span>
+            <span className="font-mono-tech text-[12px] tracking-[0.35em] opacity-75">DESLIZA</span>
             <span className="hero-line block h-5 w-px bg-current" />
           </div>
         </div>

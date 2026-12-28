@@ -106,7 +106,7 @@ export default function DriveControls() {
       }}
     />
     <div className="drive-heading absolute left-5 top-5 right-36">
-      <h2 className="font-display text-xl sm:text-3xl font-bold">AERION · On the road</h2>
+      <h2 className="font-display text-xl sm:text-3xl font-bold">AERION · En carretera</h2>
       <p className="mt-1 text-sm">{cabin ? "Cabina sin volante" : "Gran turismo"} · {autonomous ? "Piloto IA" : "En espera"} · simulación 3D</p>
       <p className="mt-2 text-xs text-white/85">Arrastra para girar 360° · scroll para acercar</p>
       {!environmentReady&&<p role="status" className="mt-2 text-xs">Cargando entorno 3D…</p>}

@@ -17,6 +17,7 @@ import { batchStaticMeshes } from './batchStaticMeshes';
 
 const { clamp, damp, smoothstep } = THREE.MathUtils;
 
+
 type PbrMaterial = THREE.MeshStandardMaterial | THREE.MeshPhysicalMaterial;
 
 interface MaterialCatalog {
@@ -209,6 +210,8 @@ export default function Car() {
     const pivot = modelPivot.current;
     if (!car || !pivot) return;
     const dtc = Math.min(dt, 0.05);
+    // Per-frame factors were tuned at 60 fps; keep the same speed on slow devices.
+    const ease = (perFrame: number) => 1 - Math.pow(1 - perFrame, dtc * 60);
     const now = performance.now();
     const ch = runtime.chapter;
     const t = runtime.local;
@@ -245,7 +248,7 @@ export default function Car() {
 
     prepared.catalog.paint.forEach((material, index) => {
       const target = index % 2 ? colors.paintDark : colors.paint;
-      material.color.lerp(target, 0.055);
+      material.color.lerp(target, ease(0.055));
       material.metalness = damp(material.metalness, THREE.MathUtils.lerp(paint.metal, finish.metal, 0.48), 4, dtc);
       material.roughness = damp(material.roughness, Math.max(0.36, THREE.MathUtils.lerp(paint.rough, finish.rough, 0.55)), 4, dtc);
       material.clearcoat = damp(material.clearcoat, Math.min(0.4, THREE.MathUtils.lerp(paint.clear, finish.clear, 0.58)), 4, dtc);
@@ -264,22 +267,22 @@ export default function Car() {
     });
     prepared.catalog.interior.forEach((material, index) => {
       const target = index % 3 === 0 ? colors.interior : colors.trim;
-      material.color.lerp(target, 0.035);
+      material.color.lerp(target, ease(0.035));
     });
-    prepared.catalog.brakes.forEach((material) => material.color.lerp(colors.brake, 0.06));
+    prepared.catalog.brakes.forEach((material) => material.color.lerp(colors.brake, ease(0.06)));
 
     prepared.catalog.rims.forEach((material) => {
-      material.color.lerp(colors.rim, 0.055);
+      material.color.lerp(colors.rim, ease(0.055));
       material.metalness = damp(material.metalness, 0.65, 4, dtc);
       material.roughness = damp(material.roughness, wheelFinish.rough, 4, dtc);
     });
     prepared.catalog.headlights.forEach((material) => {
-      material.emissive.lerp(signatureColor, 0.06);
+      material.emissive.lerp(signatureColor, ease(0.06));
       material.color.copy(signatureColor);
       material.emissiveIntensity = 0.06 + headlight * 1.35;
     });
     prepared.catalog.signalLights.forEach((material) => {
-      material.emissive.lerp(signatureColor, 0.06);
+      material.emissive.lerp(signatureColor, ease(0.06));
       material.color.copy(signatureColor);
       material.emissiveIntensity = 0.05 + headlight * 0.8;
     });
@@ -289,7 +292,7 @@ export default function Car() {
     const aiAction = useExperience.getState().aiAction;
     const aiColor = aiAction === "relax" ? colors.relax : aiAction === "range" ? colors.range : signatureColor;
     prepared.catalog.dashboard.forEach((material) => {
-      material.emissive.lerp(aiColor, 0.065);
+      material.emissive.lerp(aiColor, ease(0.065));
       material.emissiveIntensity = useExperience.getState().aiStage === "responding" ? 2.8 : 0.9;
     });
 

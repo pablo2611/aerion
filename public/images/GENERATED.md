@@ -3,7 +3,7 @@
 Generated with the built-in Imagegen tool on 2026-10-09, using the actual blue
 Car Concept model in the AERION road screenshot as the visual reference.
 Original images are preserved locally; responsive 640/1280 WebP deliveries
-are served by the site. Previous campaign JPGs remain available in the repo.
+are served by the site. Previous campaign JPGs live in `assets-source/campaign/`.
 
 Prompt set:
 - Showroom: preserve the reference cobalt blue low coupe, compact rounded
