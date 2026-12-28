@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 export const AERION_MODEL = {
   /** Official Khronos compressed delivery: Draco geometry + KTX2/BasisU textures. */
   url: `${import.meta.env.BASE_URL}models/car/CarConcept.gltf`,
@@ -8,8 +9,8 @@ export const AERION_MODEL = {
   creator: "Eric Chadwick / Darmstadt Graphics Group GmbH",
   license: "CC BY 4.0",
   licenseUrl: "https://creativecommons.org/licenses/by/4.0/legalcode",
-  optimization: "Geometría Draco + texturas KTX2/BasisU",
+  optimization: t("Geometría Draco + texturas KTX2/BasisU"),
 } as const;
 
 export const MODEL_CREDITS =
-  "Modelo y texturas Car Concept © 2024 Darmstadt Graphics Group GmbH, por Eric Chadwick, con licencia CC BY 4.0. Modificado para AERION en materiales, iluminación y presentación. Los logotipos de Khronos y 3D Commerce no se muestran.";
+  t("Modelo y texturas Car Concept © 2024 Darmstadt Graphics Group GmbH, por Eric Chadwick, con licencia CC BY 4.0. Modificado para AERION en materiales, iluminación y presentación. Los logotipos de Khronos y 3D Commerce no se muestran.");

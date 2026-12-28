@@ -1,7 +1,8 @@
+import { t } from "../i18n";
 import { useEffect, useRef, useState } from "react";
 import { runtime, useExperience } from "../store";
 
-const STAGES = ["CALIBRANDO ÓPTICAS", "CARGANDO IONVAULT 120", "DESPERTANDO HALOMIND", "AEROWEAVE LISTO"];
+const STAGES = [t("CALIBRANDO ÓPTICAS"), t("CARGANDO IONVAULT 120"), t("DESPERTANDO HALOMIND"), t("AEROWEAVE LISTO")];
 
 export default function Loader() {
   const setBooted = useExperience((s) => s.setBooted);
@@ -40,10 +41,10 @@ export default function Loader() {
         exit ? "loader-exit" : ""
       }`}
       role="status"
-      aria-label="Cargando AERION ONE"
+      aria-label={t("Cargando AERION ONE")}
     >
       <div className="flex items-center justify-between font-mono-tech text-[12px] tracking-[0.3em] text-white/70">
-        <span>AERION // ARRANQUE</span>
+        <span>{t("AERION // ARRANQUE")}</span>
         <span>ONE-001</span>
       </div>
 

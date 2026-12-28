@@ -1,14 +1,15 @@
+import { t } from "../i18n";
 import { useEffect, useRef, useState } from "react";
 import { VEHICLE_HOTSPOTS } from "../data/content";
 import { setVehicleHotspot, setVehicleView, type VehicleView, vehicleCamera, useExperience } from "../store";
 
 const VIEWS: { id: VehicleView; label: string }[] = [
-  { id: "front", label: "Frente" },
-  { id: "front3q", label: "Perspectiva" },
-  { id: "side", label: "Lateral" },
-  { id: "rear", label: "Trasera" },
-  { id: "detail", label: "Detalle" },
-  { id: "interior", label: "Entrar a cabina" },
+  { id: "front", label: t("Frente") },
+  { id: "front3q", label: t("Perspectiva") },
+  { id: "side", label: t("Lateral") },
+  { id: "rear", label: t("Trasera") },
+  { id: "detail", label: t("Detalle") },
+  { id: "interior", label: t("Entrar a cabina") },
 ];
 
 const PIN_POSITIONS = [
@@ -102,7 +103,7 @@ export default function ExploreVehicle() {
   };
 
   return (
-    <section className="fixed inset-0 z-[21] text-white" role="dialog" aria-modal="true" aria-label="Explorar AERION ONE en 360 grados">
+    <section className="fixed inset-0 z-[21] text-white" role="dialog" aria-modal="true" aria-label={t("Explorar AERION ONE en 360 grados")}>
       {/* This transparent surface drives the camera; controls live above it. */}
       <div
         className="absolute inset-0 touch-none cursor-grab active:cursor-grabbing"
@@ -125,14 +126,14 @@ export default function ExploreVehicle() {
           if (e.key === "ArrowUp" || e.key === "ArrowDown") vehicleCamera.targetPitch = Math.max(-0.1,Math.min(0.48,vehicleCamera.targetPitch+(e.key === "ArrowUp"?0.08:-0.08)));
           vehicleCamera.lastInput = performance.now();
         }}
-        aria-label="Girar coche: arrastra o usa las flechas. Rueda del ratón para acercar."
+        aria-label={t("Girar coche: arrastra o usa las flechas. Rueda del ratón para acercar.")}
       />
 
       <div className="pointer-events-none absolute inset-x-0 top-0 z-[22] flex items-start justify-between px-5 pt-[max(1.25rem,env(safe-area-inset-top))] sm:px-10 sm:pt-7">
         <div className="explore-chrome pointer-events-auto max-w-[230px] border border-white/20 bg-black/30 px-4 py-3 backdrop-blur-sm sm:max-w-none">
-          <p className="font-mono-tech text-[12px] tracking-[0.35em] text-ion">AERION ONE / EXPOSICIÓN</p>
-          <p className="mt-1.5 font-display text-sm font-bold tracking-wide">{cabin ? "CABINA AUTÓNOMA" : "CONCESIONARIO — 360°"}</p>
-          <p className="mt-2 text-xs text-white/80">{cabin ? "Sin volante · pantallas integradas" : "Abre las puertas y descubre el interior"}</p>
+          <p className="font-mono-tech text-[12px] tracking-[0.35em] text-ion">{t("AERION ONE / EXPOSICIÓN")}</p>
+          <p className="mt-1.5 font-display text-sm font-bold tracking-wide">{cabin ? t("CABINA AERION") : t("CONCESIONARIO — 360°")}</p>
+          <p className="mt-2 text-xs text-white/80">{cabin ? t("Volante y gran pantalla central") : t("Abre las puertas y descubre el interior")}</p>
         </div>
         <button
           ref={closeButton}
@@ -140,7 +141,7 @@ export default function ExploreVehicle() {
           className="pointer-events-auto explore-close flex h-11 items-center gap-3 border border-white/25 bg-black/30 px-4 font-mono-tech text-[12px] tracking-[0.28em] uppercase backdrop-blur-sm transition-colors hover:border-ion hover:text-ion"
           data-cursor
         >
-          <span className="text-lg leading-none">×</span> Cerrar
+          <span className="text-lg leading-none">×</span>{" "}{t("Cerrar")}
         </button>
       </div>
 
@@ -151,7 +152,7 @@ export default function ExploreVehicle() {
             key={hotspot.id}
             onClick={() => pickHotspot(hotspot.id)}
             className={`explore-pin absolute ${PIN_POSITIONS[i]} h-7 w-7 -translate-x-1/2 -translate-y-1/2 rounded-full border border-ion/75 bg-[#071016]/70 text-[12px] text-ion backdrop-blur-sm`}
-            aria-label={`Ver ${hotspot.title}`}
+            aria-label={`${t("Vista")}: ${hotspot.title}`}
           >
             <span className="absolute inset-[8px] rounded-full bg-ion" />
           </button>
@@ -174,15 +175,15 @@ export default function ExploreVehicle() {
         </div>
         <div className="showroom-actions pointer-events-auto mt-2 flex flex-wrap justify-center gap-2">
           <button onClick={() => { useExperience.setState({ doorsOpen: !doorsOpen }); setPinsVisible(false); }} aria-pressed={doorsOpen}>
-            {doorsOpen ? "Cerrar puertas" : "Abrir puertas"}
+            {doorsOpen ? t("Cerrar puertas") : t("Abrir puertas")}
           </button>
-          <button onClick={() => useExperience.setState({headlightsOn: !headlights})} aria-pressed={headlights}>{headlights ? "Apagar faros" : "Encender faros"}</button>
+          <button onClick={() => useExperience.setState({headlightsOn: !headlights})} aria-pressed={headlights}>{headlights ? t("Apagar faros") : t("Encender faros")}</button>
           <button onClick={() => setRolling(!rolling)} disabled={reduced || doorsOpen} aria-pressed={rolling && !reduced && !doorsOpen} data-cursor>
-            {doorsOpen || reduced ? "Llantas detenidas" : rolling ? "Pausar llantas" : "Activar llantas"}
+            {doorsOpen || reduced ? t("Llantas detenidas") : rolling ? t("Pausar llantas") : t("Activar llantas")}
           </button>
         </div>
         <p className="pointer-events-none mt-2 text-center text-xs text-white/85">
-          {cabin ? "Conducción IA conceptual · selecciona una vista para salir" : "Arrastra para girar · scroll para acercar"} · {quality === "LOW" ? "Modo ligero" : "Calidad automática"}
+          {cabin ? t("Conducción IA conceptual · selecciona una vista para salir") : t("Arrastra para girar · scroll para acercar")} · {quality === "LOW" ? t("Modo ligero") : t("Calidad automática")}
         </p>
       </div>
 
@@ -190,17 +191,17 @@ export default function ExploreVehicle() {
         {selected && <>
           <div className="flex items-start justify-between gap-5">
             <div>
-              <p className="font-mono-tech text-[12px] tracking-[0.3em] text-ion">{selected.label} / COMPONENTE</p>
+              <p className="font-mono-tech text-[12px] tracking-[0.3em] text-ion">{selected.label}{" "}{t("/ COMPONENTE")}</p>
               <h2 className="mt-1.5 font-display text-xl font-extrabold">{selected.title}</h2>
             </div>
-            <button onClick={reset} className="font-mono-tech text-[12px] tracking-[0.22em] text-white/65 hover:text-ion">VOLVER</button>
+            <button onClick={reset} className="font-mono-tech text-[12px] tracking-[0.22em] text-white/65 hover:text-ion">{t("VOLVER")}</button>
           </div>
           <p className="mt-3 text-[13px] leading-relaxed text-white/75">{selected.body}</p>
         </>}
       </aside>
 
       <div className="sr-only">
-        <p>Componentes de AERION ONE.</p>
+        <p>{t("Componentes de AERION ONE.")}</p>
         {VEHICLE_HOTSPOTS.map((hotspot) => <button key={hotspot.id} onClick={() => pickHotspot(hotspot.id)}>{hotspot.title}</button>)}
       </div>
     </section>

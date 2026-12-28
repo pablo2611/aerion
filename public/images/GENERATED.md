@@ -1,5 +1,9 @@
 # AERION campaign images
 
+`aerion-cabin` and `aerion-road-ai` are real-time captures of the interactive 3D cabin
+(December 2026). `aerion-showroom` is the generated campaign image described below;
+the notes about the earlier cabin and road images are kept for reference.
+
 Generated with the built-in Imagegen tool on 2026-10-09, using the actual blue
 Car Concept model in the AERION road screenshot as the visual reference.
 Original images are preserved locally; responsive 640/1280 WebP deliveries

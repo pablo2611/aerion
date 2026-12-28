@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import { useMemo, useRef } from 'react';
 import VoiceControls from './VoiceControls';
 import AIEcosystem from '../components/AIEcosystem';
@@ -8,7 +9,7 @@ import { useAIDemo } from '../hooks/useAIDemo';
 import { useCampaignMotion } from '../hooks/useCampaignMotion';
 import { setVehicleView, useExperience } from '../store';
 
-const STAGE_LABELS = { ready: 'Listo', listening: 'Escuchando', processing: 'Procesando', responding: 'Respondiendo' };
+const STAGE_LABELS = { ready: t("Listo"), listening: t("Escuchando"), processing: t("Procesando"), responding: t("Respondiendo") };
 
 export default function Interior() {
   const root = useRef<HTMLDivElement>(null);
@@ -25,8 +26,8 @@ export default function Interior() {
       <div ref={root} className={`campaign-section ai-theme-${config.uiTheme}`}>
         <div className="campaign-heading" data-motion-enter>
           <div>
-            <h2 className="font-display">HABLA CON<br />EL VIAJE.</h2>
-            <p>Asistente de voz local · demostración</p>
+            <h2 className="font-display">{t("HABLA CON")}<br />{t("EL VIAJE.")}</h2>
+            <p>{t("Asistente de voz local · demostración")}</p>
           </div>
           <AIEcosystem />
         </div>
@@ -38,28 +39,28 @@ export default function Interior() {
                 srcSet={`${import.meta.env.BASE_URL}images/aerion-cabin-640.webp 640w, ${import.meta.env.BASE_URL}images/aerion-cabin-1280.webp 1280w`}
                 sizes="(min-width: 1600px) 880px, (min-width: 1000px) 58vw, 100vw"
                 width={1280} height={720} loading="lazy" decoding="async"
-                alt="Una persona en la cabina de AERION ONE habla con el asistente integrado"
+                alt={t("Cabina de AERION ONE en carretera, con volante y asistente en la pantalla central")}
               />
-              <figcaption>Una cabina sin volante. La conversación forma parte del viaje.</figcaption>
+              <figcaption>{t("Una cabina limpia y una sola pantalla. La conversación forma parte del viaje.")}</figcaption>
             </figure>
             <div className="cabin-features">
-              <div><span>Voz</span><p>Pregunta, escucha y ajusta la experiencia.</p></div>
-              <div><span>Contexto</span><p>Autonomía y sensores de la simulación.</p></div>
-              <div><span>Ambiente</span><p>Iluminación y perfiles de cabina a tu alcance.</p></div>
+              <div><span>{t("Voz")}</span><p>{t("Pregunta, escucha y ajusta la experiencia.")}</p></div>
+              <div><span>{t("Contexto")}</span><p>{t("Autonomía y sensores de la simulación.")}</p></div>
+              <div><span>{t("Ambiente")}</span><p>{t("Iluminación y perfiles de cabina a tu alcance.")}</p></div>
             </div>
           </div>
           <div className="campaign-controls" data-motion-enter data-motion-order="2">
             <VoiceControls />
             <button className="campaign-cabin-link" onClick={() => { useExperience.getState().setExplore(true); setVehicleView('interior'); }}>
-              Entrar a la cabina 3D · sin volante <span aria-hidden="true">↗</span>
+              {t("Entrar a la cabina 3D")}{" "}<span aria-hidden="true">↗</span>
             </button>
-            <div className="campaign-commands" role="group" aria-label="Comandos de AERION">
+            <div className="campaign-commands" role="group" aria-label={t("Comandos de AERION")}>
               {INTELLIGENCE_DEMOS.map(demo => <button key={demo.id} onClick={() => runAI(demo.id)} aria-pressed={aiAction === demo.id}>{demo.short}</button>)}
             </div>
             <div className="campaign-hmi" data-stage={aiStage}>
               <div className="campaign-hmi-status">
                 <span><i className={`ai-status-dot ai-status-${aiStage}`} aria-hidden="true" />{STAGE_LABELS[aiStage]}</span>
-                <span>AERION / CABINA</span>
+                <span>{t("AERION / CABINA")}</span>
               </div>
               <div data-motion-loop className={`ai-waveform campaign-waveform ${aiStage === 'listening' || aiStage === 'responding' ? 'is-listening' : ''}`} aria-hidden="true">
                 {Array.from({ length: 28 }, (_, i) => <span key={i} style={{ animationDelay: `${i * 42}ms`, height: `${18 + ((i * 13) % 70)}%` }} />)}
@@ -71,7 +72,7 @@ export default function Interior() {
               </dl>
               {responded && <p className="campaign-effect">{active.effect}</p>}
             </div>
-            <p className="campaign-note">Comandos y datos de una experiencia simulada. Puedes probarlos con los botones o con tu voz.</p>
+            <p className="campaign-note">{t("Comandos y datos de una experiencia simulada. Puedes probarlos con los botones o con tu voz.")}</p>
           </div>
         </div>
       </div>

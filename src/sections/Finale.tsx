@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -49,11 +50,11 @@ export default function Finale() {
   };
 
   const summary = [
-    ["Pintura", nameOf(PAINTS, config.paint)],
-    ["Llantas", nameOf(WHEELS, config.wheel)],
-    ["Interior", nameOf(INTERIORS, config.interior)],
-    ["Firma", nameOf(SIGNATURES, config.signature)],
-    ["Total", `US$ ${formatNumber(configPrice(config))}`],
+    [t("Pintura"), nameOf(PAINTS, config.paint)],
+    [t("Llantas"), nameOf(WHEELS, config.wheel)],
+    [t("Interior"), nameOf(INTERIORS, config.interior)],
+    [t("Firma"), nameOf(SIGNATURES, config.signature)],
+    [t("Total"), `US$ ${formatNumber(configPrice(config))}`],
   ];
 
   return (
@@ -65,7 +66,7 @@ export default function Finale() {
         <div ref={speed} className="speedlines pointer-events-none absolute inset-0" style={{ opacity: 0 }} aria-hidden="true" />
 
         <div className="finale-content relative flex h-full flex-col items-center justify-center px-5 pt-20 text-center">
-          <Kicker index="09" label="Tu AERION" />
+          <Kicker index="09" label={t("Tu AERION")} />
           <h2 aria-label={BRAND.model} className="mt-6 select-none font-display text-[clamp(2.8rem,min(9vw,15vh),9rem)] font-extrabold leading-[0.9] tracking-[-0.02em]" data-rv="up">
             <span aria-hidden="true" className="block">AERION</span>
             <span aria-hidden="true" className="block text-outline">ONE</span>
@@ -78,8 +79,8 @@ export default function Finale() {
             <Magnetic as="button" onClick={() => void share()} className="btn-solid">{copied ? c.copied : c.share}</Magnetic>
             <Magnetic as="button" onClick={() => goTo("configurator")} className="btn-ghost">{c.edit}</Magnetic>
           </div>
-          <p className="sr-only" role="status">{copied ? "Enlace copiado" : ""}</p>
-          {manualLink && <label className="mt-4 w-full max-w-md text-sm">Copia este enlace<input readOnly value={manualLink} onFocus={(e) => e.currentTarget.select()} className="mt-2 w-full border border-white/40 bg-black/60 p-3 text-white" /></label>}
+          <p className="sr-only" role="status">{copied ? t("Enlace copiado") : ""}</p>
+          {manualLink && <label className="mt-4 w-full max-w-md text-sm">{t("Copia este enlace")}<input readOnly value={manualLink} onFocus={(e) => e.currentTarget.select()} className="mt-2 w-full border border-white/40 bg-black/60 p-3 text-white" /></label>}
           <p className="mt-6 max-w-md text-[13px] opacity-75">{c.note}</p>
         </div>
       </div>

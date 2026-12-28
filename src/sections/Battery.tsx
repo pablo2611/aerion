@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import { useRef } from "react";
 import { SectionShell, Kicker, Headline, NextChapter, Counter } from "../components/ui";
 import { useReveal } from "../hooks/useReveal";
@@ -22,7 +23,7 @@ export default function Battery() {
           <div className="flex items-start justify-between">
             <Kicker index="04" label="IonVault 120" data-rv="fade" />
             <p className="hidden max-w-[210px] text-right font-mono-tech text-[12px] leading-relaxed tracking-[0.2em] opacity-75 md:block" data-rv="left">
-              BATERÍA ESTRUCTURAL — TÉRMICA CRYOLOOP
+              {t("BATERÍA ESTRUCTURAL — TÉRMICA CRYOLOOP")}
             </p>
           </div>
 
@@ -49,12 +50,12 @@ export default function Battery() {
           <div className="flex items-center justify-between pb-2">
             <p className="flex items-center gap-2.5 font-mono-tech text-[12px] tracking-[0.3em] text-ion" data-rv="fade">
               <span className="aero-dot inline-block h-1.5 w-1.5 rounded-full bg-ion" />
-              FLUJO DE ENERGÍA · {""}
+              {t("FLUJO DE ENERGÍA ·")}{" "}{""}
               <span className="text-white">
-                <Counter to={705} sectionId="battery" /> KM DE AUTONOMÍA
+                <Counter to={705} sectionId="battery" />{" "}{t("KM DE AUTONOMÍA")}
               </span>
             </p>
-            <NextChapter to="interior" label="Interior" />
+            <NextChapter to="interior" label={t("Interior")} />
           </div>
         </div>
       </div>

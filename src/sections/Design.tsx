@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import { useRef } from "react";
 import { SectionShell, Kicker, Headline, NextChapter, Hotspot } from "../components/ui";
 import { useReveal } from "../hooks/useReveal";
@@ -13,7 +14,7 @@ export default function Design() {
       <div ref={root} className="relative h-full w-full px-5 sm:px-10">
         <div className="flex h-full flex-col justify-between pt-24 sm:pt-28">
           <div className="flex items-start justify-between">
-            <Kicker index="01" label="Diseño" data-rv="fade" />
+            <Kicker index="01" label={t("Diseño")} data-rv="fade" />
             <p className="hidden max-w-[190px] text-right font-mono-tech text-[12px] leading-relaxed tracking-[0.2em] opacity-75 md:block" data-rv="left">
               {c.kicker}
             </p>
@@ -41,13 +42,13 @@ export default function Design() {
                   <img
                     src={`${import.meta.env.BASE_URL}images/aerion-showroom-640.webp`}
                     width={640} height={360} decoding="async"
-                    alt="AERION ONE desde fuera, con el conductor visible en la cabina iluminada"
+                    alt={t("AERION ONE desde fuera, con el conductor visible en la cabina iluminada")}
                     loading="lazy"
                     className="aspect-[16/9] w-full object-cover"
                   />
                 </div>
                 <figcaption className="mt-2 font-mono-tech text-[12px] tracking-[0.25em] opacity-75">
-                  PRESENCIA HUMANA — CABINA / NOCHE
+                  {t("PRESENCIA HUMANA — CABINA / NOCHE")}
                 </figcaption>
               </figure>
             </div>
@@ -66,7 +67,7 @@ export default function Design() {
                 </details>
               ))}
             </div>
-            <NextChapter to="aero" label="Aerodinámica" />
+            <NextChapter to="aero" label={t("Aerodinámica")} />
           </div>
         </div>
 

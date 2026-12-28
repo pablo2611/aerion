@@ -1,3 +1,4 @@
+import { LANGUAGES, changeLanguage, lang, t, type Lang } from "../i18n";
 import { useEffect } from "react";
 import { NAV_LINKS, CHAPTERS } from "../data/content";
 import { useExperience } from "../store";
@@ -6,7 +7,7 @@ import { Magnetic, goTo } from "../components/ui";
 
 function Logo() {
   return (
-    <a href="#top" className="group flex items-center gap-2.5" aria-label="AERION — volver al inicio" data-cursor>
+    <a href="#top" className="group flex items-center gap-2.5" aria-label={t("AERION — volver al inicio")} data-cursor>
       <svg width="26" height="18" viewBox="0 0 26 18" fill="none" aria-hidden="true">
         <path d="M2 16 L13 2 L24 16" stroke="currentColor" strokeWidth="2.2" />
         <path d="M8 16 L13 9 L18 16" strokeWidth="1.4" className="opacity-70" style={{ stroke: "var(--color-ion)" }} />
@@ -28,7 +29,7 @@ function AudioToggle() {
       }}
       className="group flex h-10 items-center gap-2 border border-line px-3 transition-colors duration-300 hover:border-ion/60"
       aria-pressed={audioOn}
-      aria-label={audioOn ? "Silenciar música" : "Activar música"}
+      aria-label={audioOn ? t("Silenciar música") : t("Activar música")}
       data-cursor
     >
       <svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true">
@@ -46,9 +47,18 @@ function AudioToggle() {
         ))}
       </svg>
       <span className="nav-audio-label font-mono-tech text-[12px] tracking-[0.1em] opacity-90">
-        {audioOn ? "MÚSICA SÍ" : "MÚSICA NO"}
+        {audioOn ? t("MÚSICA SÍ") : t("MÚSICA NO")}
       </span>
     </button>
+  );
+}
+
+function LanguageSelect({ className = "" }: { className?: string }) {
+  return (
+    <select value={lang} onChange={(event) => changeLanguage(event.target.value as Lang)} aria-label={t("Idioma")}
+      className={`lang-select h-10 border border-line bg-[#05090e] px-2 font-mono-tech text-[12px] ${className}`}>
+      {LANGUAGES.map((item) => <option key={item.id} value={item.id} lang={item.id}>{item.name}</option>)}
+    </select>
   );
 }
 
@@ -78,7 +88,7 @@ export default function Nav() {
       <header className="fixed inset-x-0 top-0 z-40" inert={driving}>
         <div className="flex items-center justify-between gap-6 px-5 pb-4 pt-[max(1rem,env(safe-area-inset-top))] sm:px-10 sm:py-6">
           <Logo />
-          <nav className="hidden items-center justify-center gap-5 xl:flex" aria-label="Principal">
+          <nav className="hidden items-center justify-center gap-5 xl:flex" aria-label={t("Principal")}>
             {NAV_LINKS.map((l) => (
               <button
                 key={l.id}
@@ -98,6 +108,7 @@ export default function Nav() {
             ))}
           </nav>
           <div className="flex items-center gap-3">
+            <LanguageSelect className="hidden sm:block" />
             <AudioToggle />
             <Magnetic
               as="button"
@@ -105,13 +116,13 @@ export default function Nav() {
               className="nav-reserve btn-solid hidden md:inline-flex"
               data-cursor
             >
-              Mi AERION
+              {t("Mi AERION")}
             </Magnetic>
             <button
               onClick={() => setMenu(!menuOpen)}
               className="flex h-10 w-10 flex-col items-center justify-center gap-1.5 border border-line xl:hidden"
               aria-expanded={menuOpen}
-              aria-label={menuOpen ? "Cerrar menú" : "Abrir menú"}
+              aria-label={menuOpen ? t("Cerrar menú") : t("Abrir menú")}
             >
               <span className={`block h-px w-4 bg-current transition-transform duration-300 ${menuOpen ? "translate-y-[3.5px] rotate-45" : ""}`} />
               <span className={`block h-px w-4 bg-current transition-transform duration-300 ${menuOpen ? "-translate-y-[3.5px] -rotate-45" : ""}`} />
@@ -127,8 +138,8 @@ export default function Nav() {
         }`}
         inert={!menuOpen}
       >
-        <button onClick={() => setMenu(false)} tabIndex={menuOpen ? 0 : -1} className="absolute right-5 top-5 min-h-11 border border-white/30 px-4" aria-label="Cerrar menú">Cerrar</button>
-        <nav className="flex flex-col gap-1" aria-label="Menú">
+        <button onClick={() => setMenu(false)} tabIndex={menuOpen ? 0 : -1} className="absolute right-5 top-5 min-h-11 border border-white/30 px-4" aria-label={t("Cerrar menú")}>{t("Cerrar")}</button>
+        <nav className="flex flex-col gap-1" aria-label={t("Menú")}>
           {CHAPTERS.map((l, i) => (
             <button
               key={l.id}
@@ -149,8 +160,8 @@ export default function Nav() {
           ))}
         </nav>
         <div className="flex items-end justify-between font-mono-tech text-[12px] tracking-[0.3em] text-white/70">
-          <span>AERION // ONE</span>
-          <span>GÉNOVA 2027</span>
+          <LanguageSelect />
+          <span>{t("GÉNOVA 2027")}</span>
         </div>
       </div>
     </>

@@ -12,7 +12,7 @@ export default defineConfig({
   base: process.env.GITHUB_ACTIONS ? "/aerion/" : "/",
   plugins: [react(), tailwindcss()],
   // Three.js travels only in the lazy Scene chunk; a manual chunk would pull React into it.
-  build: { chunkSizeWarningLimit: 1600 },
+  build: { target: ["es2021", "chrome111", "edge111", "firefox113", "safari16.4"], chunkSizeWarningLimit: 1600 },
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "src"),

@@ -1,6 +1,8 @@
 const fs = require('node:fs'), path = require('node:path'), assert = require('node:assert/strict'), ts = require('typescript');
 const src = path.join(__dirname, '../src/');
+const i18n = { t: text => text, lang: 'es' };
 function load(file, imports = {}, globals = {}) {
+  imports = { '../i18n': i18n, ...imports };
   const code = ts.transpileModule(fs.readFileSync(src + file, 'utf8').replaceAll('import.meta.env.BASE_URL', '"/"'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText;
   const exports = {};
   new Function('require', 'exports', ...Object.keys(globals), code)(id => imports[id], exports, ...Object.values(globals));

@@ -1,3 +1,5 @@
+import { t, formatNumber } from "../i18n";
+export { formatNumber };
 import { useEffect, useRef, useState, type ReactNode, type CSSProperties, type KeyboardEvent } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -10,10 +12,6 @@ const finePointer = () =>
 const prefersReduced = () =>
   typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-export const formatNumber = (value: number, dec = 0) => {
-  const [whole, fraction] = value.toFixed(dec).split(".");
-  return whole.replace(/\B(?=(\d{3})+(?!\d))/g, ".") + (fraction ? `,${fraction}` : "");
-};
 
 export const goTo = (id: string) =>
   document.getElementById(id)?.scrollIntoView({ behavior: prefersReduced() ? "auto" : "smooth" });
@@ -48,7 +46,7 @@ export function Headline({ lines, outline = [], max }: { lines: string[]; outlin
 export function NextChapter({ to, label }: { to: string; label: string }) {
   return (
     <button onClick={() => goTo(to)} className="group ml-auto flex min-h-11 shrink-0 items-center gap-3 font-mono-tech text-[12px] tracking-[0.2em] uppercase opacity-80 transition-opacity hover:opacity-100" data-rv="fade">
-      <span className="hidden sm:inline">Siguiente —</span> {label}
+      <span className="hidden sm:inline">{t("Siguiente —")}</span> {label}
       <span aria-hidden="true" className="inline-block transition-transform duration-500 group-hover:translate-x-1.5">→</span>
     </button>
   );

@@ -49,6 +49,11 @@ function cloneMaterial(material: THREE.Material) {
   return material.clone();
 }
 
+/** Panoramic tinted roof: dark from outside, sky visible from the seats. */
+function roofGlass() {
+  return new THREE.MeshPhysicalMaterial({ name: "AERION roof", color: "#0a1114", roughness: 0.06, metalness: 0.1, clearcoat: 1, clearcoatRoughness: 0.04, transparent: true, opacity: 0.72, envMapIntensity: 1.1, side: THREE.DoubleSide });
+}
+
 function prepareModel(source: THREE.Group) {
   const root = source.clone(true);
   const catalog: MaterialCatalog = {
@@ -73,6 +78,7 @@ function prepareModel(source: THREE.Group) {
     if (!(object instanceof THREE.Mesh)) return;
     object.castShadow = true;
     object.receiveShadow = true;
+    if (object.name === "BodyRoofPanel") { object.material = roofGlass(); return; }
 
     const originals = Array.isArray(object.material) ? object.material : [object.material];
     const materials = originals.map(m => { if (!clones.has(m)) clones.set(m, cloneMaterial(m)); return clones.get(m)!; });
@@ -249,14 +255,14 @@ export default function Car() {
     prepared.catalog.paint.forEach((material, index) => {
       const target = index % 2 ? colors.paintDark : colors.paint;
       material.color.lerp(target, ease(0.055));
-      material.metalness = damp(material.metalness, THREE.MathUtils.lerp(paint.metal, finish.metal, 0.48), 4, dtc);
-      material.roughness = damp(material.roughness, Math.max(0.36, THREE.MathUtils.lerp(paint.rough, finish.rough, 0.55)), 4, dtc);
-      material.clearcoat = damp(material.clearcoat, Math.min(0.4, THREE.MathUtils.lerp(paint.clear, finish.clear, 0.58)), 4, dtc);
-      material.clearcoatRoughness = damp(material.clearcoatRoughness, finish.id === "satin" ? 0.42 : 0.3, 4, dtc);
+      material.metalness = damp(material.metalness, THREE.MathUtils.lerp(paint.metal, finish.metal, 0.2), 4, dtc);
+      material.roughness = damp(material.roughness, Math.max(0.24, THREE.MathUtils.lerp(paint.rough, finish.rough, 0.55)), 4, dtc);
+      material.clearcoat = damp(material.clearcoat, THREE.MathUtils.lerp(paint.clear, finish.clear, 0.75), 4, dtc);
+      material.clearcoatRoughness = damp(material.clearcoatRoughness, finish.id === "mirror" ? 0.045 : 0.4, 4, dtc);
       material.opacity = interactive ? 1 : damp(material.opacity, 1 - ghost * 0.84, 5, dtc);
       material.transparent = material.opacity < 0.995;
       material.depthWrite = material.opacity > 0.65;
-      material.envMapIntensity = damp(material.envMapIntensity, lightTheme ? 0.65 : 0.8, 3, dtc);
+      material.envMapIntensity = damp(material.envMapIntensity, lightTheme ? 0.85 : 1.05, 3, dtc);
     });
 
     prepared.catalog.glass.forEach((material) => {

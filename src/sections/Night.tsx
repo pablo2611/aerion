@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import { useRef, useState } from "react";
 import { SectionShell, Kicker, Headline, NextChapter, radioKeys, CineVideo } from "../components/ui";
 import { useReveal } from "../hooks/useReveal";
@@ -33,7 +34,7 @@ export default function Night() {
             src={MEDIA.nightDrive.src}
             poster={MEDIA.nightDrive.poster}
             className="h-full w-full"
-            alt="Conducción nocturna, estelas de luz en la autopista"
+            alt={t("Conducción nocturna, estelas de luz en la autopista")}
           />
           <div className="absolute inset-0 border border-white/15" />
         </div>
@@ -42,7 +43,7 @@ export default function Night() {
           <div className="flex items-start justify-between">
             <Kicker index="07" label="LumenSig" data-rv="fade" />
             <p className="hidden max-w-[200px] text-right font-mono-tech text-[12px] leading-relaxed tracking-[0.2em] opacity-75 md:block" data-rv="left">
-              HAZ ADAPTATIVO 320 M · PHOTON TAIL 1,9 M
+              {t("HAZ ADAPTATIVO 320 M · PHOTON TAIL 1,9 M")}
             </p>
           </div>
 
@@ -57,11 +58,11 @@ export default function Night() {
             {/* live light controls — written straight into the render state */}
             <div className="col-span-12 lg:col-span-4 lg:col-start-8" data-rv="right">
               <div className="border border-line bg-black/25 p-6 sm:p-8">
-                <p className="font-mono-tech text-[12px] tracking-[0.35em] text-ion">SISTEMA DE LUZ — EN VIVO</p>
+                <p className="font-mono-tech text-[12px] tracking-[0.35em] text-ion">{t("SISTEMA DE LUZ — EN VIVO")}</p>
 
                 <div className="mt-6">
-                  <p className="font-mono-tech text-[12px] tracking-[0.3em] opacity-75">FIRMA</p>
-                  <div className="mt-3 flex gap-4" role="radiogroup" onKeyDown={radioKeys} aria-label="Color de la firma luminosa">
+                  <p className="font-mono-tech text-[12px] tracking-[0.3em] opacity-75">{t("FIRMA")}</p>
+                  <div className="mt-3 flex gap-4" role="radiogroup" onKeyDown={radioKeys} aria-label={t("Color de la firma luminosa")}>
                     {SIGNATURES.map((s) => (
                       <button
                         key={s.id}
@@ -85,7 +86,7 @@ export default function Night() {
 
                 <div className="mt-7">
                   <div className="flex items-center justify-between">
-                    <p className="font-mono-tech text-[12px] tracking-[0.3em] opacity-75">LUZ DE CABINA</p>
+                    <p className="font-mono-tech text-[12px] tracking-[0.3em] opacity-75">{t("LUZ DE CABINA")}</p>
                     <p className="font-mono-tech text-[12px] tabular-nums text-ion">{ambient}%</p>
                   </div>
                   <input
@@ -95,7 +96,7 @@ export default function Night() {
                     value={ambient}
                     onChange={(e) => setAmb(Number(e.target.value))}
                     className="aerion-range mt-3 w-full"
-                    aria-label="Intensidad de la luz de cabina"
+                    aria-label={t("Intensidad de la luz de cabina")}
                   />
                 </div>
 
@@ -108,9 +109,9 @@ export default function Night() {
 
           <div className="flex items-center justify-between pb-2">
             <p className="font-mono-tech text-[12px] tracking-[0.3em] opacity-75" data-rv="fade">
-              LUMENSIG — VISIBLE A 2 KM
+              {t("LUMENSIG — VISIBLE A 2 KM")}
             </p>
-            <NextChapter to="configurator" label="Configurar" />
+            <NextChapter to="configurator" label={t("Configurar")} />
           </div>
         </div>
       </div>

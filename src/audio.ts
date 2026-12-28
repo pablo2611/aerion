@@ -1,7 +1,11 @@
+import { t } from "./i18n";
 /* SonicCore: recorded race engine, procedural electric motor and background music. */
 
 import { useExperience } from "./store";
 import { drivetrainAt } from "./drivetrain";
+import { lang, speechLang } from "./i18n";
+export type CarSound = "door-open" | "door-close" | "indicator" | "lights" | "ready" | "pilot-on" | "pilot-off" | "enter";
+
 class SonicCore {
   private readonly localPreview = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(window.location?.hostname ?? '');
   private ctx: AudioContext | null = null;
@@ -11,7 +15,7 @@ class SonicCore {
   private on = false;
   private pending = false;
   private driving = false;
-  engineMode: "electric" | "race" = "race";
+  engineMode: "electric" | "race" = "electric";
   private engineSource: AudioBufferSourceNode | null = null;
   private engineGain: GainNode | null = null;
   private engineLoad: Promise<void> | null = null;
@@ -66,7 +70,7 @@ class SonicCore {
     })().catch(() => {
       this.engineLoad = null;
       this.setEngineMode("electric");
-      useExperience.setState({audioError:"No se pudo cargar la grabación. El motor eléctrico sigue disponible."});
+      useExperience.setState({audioError:t("No se pudo cargar la grabación. El motor eléctrico sigue disponible.")});
     });
     return this.engineLoad;
   }
@@ -92,6 +96,8 @@ class SonicCore {
   }
   private music: HTMLAudioElement | null = null;
   private motors: OscillatorNode[] = [];
+  private whine: OscillatorNode | null = null;
+  private whineGain: GainNode | null = null;
   voiceEnabled = false;
 
   speak(text: string, onDone?: () => void) {
@@ -100,10 +106,10 @@ class SonicCore {
     this.cancelSpeech();
     const id = this.speechId;
     const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = "es-ES";
+    utterance.lang = speechLang;
     utterance.rate = 0.96;
     utterance.volume = 0.9;
-    utterance.voice = window.speechSynthesis.getVoices().find(v => v.lang.startsWith("es")) ?? null;
+    utterance.voice = window.speechSynthesis.getVoices().find(v => v.lang.startsWith(lang)) ?? null;
     this.speechActive = true;
     this.syncMaster(); this.syncMusicVolume();
     let finished = false;
@@ -121,12 +127,12 @@ class SonicCore {
 
   respond(action: string) {
     const responses: Record<string,string> = {
-      night: "Modo nocturno preparado. He reducido la luz de la cabina y seleccionado la firma azul. La ruta mostrada es una simulación.",
-      range: "He abierto la vista de energía. En esta demostración, la propulsión representa el setenta y dos por ciento del consumo.",
-      autonomous: "La vista conceptual muestra los límites del carril y los objetos de ejemplo. No es conducción autónoma real.",
-      relax: "Listo. Iluminación cálida y una atmósfera más tranquila. Disfruta el camino.",
+      night: t("Modo nocturno preparado. He reducido la luz de la cabina y seleccionado la firma azul. La ruta mostrada es una simulación."),
+      range: t("He abierto la vista de energía. En esta demostración, la propulsión representa el setenta y dos por ciento del consumo."),
+      autonomous: t("La vista conceptual muestra los límites del carril y los objetos de ejemplo. No es conducción autónoma real."),
+      relax: t("Listo. Iluminación cálida y una atmósfera más tranquila. Disfruta el camino."),
     };
-    this.speak(responses[action] ?? "Listo.");
+    this.speak(responses[action] ?? t("Listo."));
   }
 
   private init() {
@@ -194,6 +200,13 @@ class SonicCore {
     windGain.connect(master);
     this.windGain = windGain;
 
+    /* inverter whine: the high, thin note that rises with an electric motor */
+    const whine = ctx.createOscillator(), whineBand = ctx.createBiquadFilter(), whineGain = ctx.createGain();
+    whine.type = "sawtooth"; whine.frequency.value = 320;
+    whineBand.type = "bandpass"; whineBand.frequency.value = 1400; whineBand.Q.value = 2.4; whineGain.gain.value = 0;
+    whine.connect(whineBand); whineBand.connect(whineGain); whineGain.connect(master); whine.start();
+    this.whine = whine; this.whineGain = whineGain;
+
     o1.start(); o2.start(); o3.start(); lfo.start(); noise.start();
     this.motors = [o1, o2, o3];
     this.music = new Audio(`${import.meta.env.BASE_URL}audio/drive.mp3`);
@@ -230,7 +243,7 @@ class SonicCore {
       } catch {
         this.on = false;
         this.music?.pause();
-        useExperience.setState({audioError:"El navegador bloqueó el sonido. Pulsa Activar de nuevo y revisa el volumen de la pestaña."});
+        useExperience.setState({audioError:t("El navegador bloqueó el sonido. Pulsa Activar de nuevo y revisa el volumen de la pestaña.")});
       } finally { this.pending = false; }
     }
     else { this.music?.pause(); }
@@ -260,7 +273,10 @@ class SonicCore {
     });
     this.droneGain.gain.setTargetAtTime(race ? 0 : moving * (this.driving ? .10 + Math.min(speed,2.6)*.025 + (boost ? .02 : 0) : .1+speed*.1), t, .18);
     this.filter.frequency.setTargetAtTime(this.driving ? 950 + speed * 1600 + (boost ? 750 : 0) : 260 + speed * 700, t, 0.15);
-    this.windGain?.gain.setTargetAtTime(this.driving ? Math.min(speed*.022,.055) : moving*.008,t,.18);
+    const electric = this.driving && !race;
+    this.whine?.frequency.setTargetAtTime(320 + speed * 980 + (boost ? 260 : 0), t, .16);
+    this.whineGain?.gain.setTargetAtTime(electric && speed > .01 ? Math.min(.022, .006 + speed * .011) + (boost ? .008 : 0) : 0, t, .2);
+    this.windGain?.gain.setTargetAtTime(this.driving ? Math.min(speed*.034,.075) : moving*.008,t,.18);
   }
 
   private exhaustPop(delay:number,level:number){
@@ -291,6 +307,41 @@ class SonicCore {
     oscillator.connect(gain); gain.connect(this.master);
     oscillator.start(); oscillator.stop(ctx.currentTime + 1.65);
     oscillator.onended = () => { oscillator.disconnect(); gain.disconnect(); };
+  }
+
+  private tone(from: number, to: number, delay: number, length: number, level: number, type: OscillatorType = "sine") {
+    if (!this.ctx || !this.master) return;
+    const at = this.ctx.currentTime + delay, source = this.ctx.createOscillator(), gain = this.ctx.createGain();
+    source.type = type;
+    source.frequency.setValueAtTime(from, at); source.frequency.exponentialRampToValueAtTime(to, at + length);
+    gain.gain.setValueAtTime(.0001, at); gain.gain.exponentialRampToValueAtTime(level, at + Math.min(.02, length / 4));
+    gain.gain.exponentialRampToValueAtTime(.0001, at + length);
+    source.connect(gain); gain.connect(this.master); source.start(at); source.stop(at + length + .03);
+    source.onended = () => { source.disconnect(); gain.disconnect(); };
+  }
+  private burst(kind: BiquadFilterType, frequency: number, delay: number, length: number, level: number) {
+    if (!this.ctx || !this.master) return;
+    const ctx = this.ctx, at = ctx.currentTime + delay, source = ctx.createBufferSource(), filter = ctx.createBiquadFilter(), gain = ctx.createGain();
+    const buffer = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * length), ctx.sampleRate), data = buffer.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / data.length) ** 2;
+    source.buffer = buffer; filter.type = kind; filter.frequency.value = frequency; filter.Q.value = .8; gain.gain.value = level;
+    source.connect(filter); filter.connect(gain); gain.connect(this.master); source.start(at);
+    source.onended = () => { source.disconnect(); filter.disconnect(); gain.disconnect(); };
+  }
+
+  /** Original car sounds, synthesised on the spot: nothing to download or license. */
+  cue(name: CarSound) {
+    if (!this.on) return;
+    switch (name) {
+      case "door-open": this.burst("bandpass", 2300, 0, .03, .3); this.tone(150, 95, .02, .12, .16); this.tone(210, 330, .07, .5, .025, "triangle"); break;
+      case "door-close": this.tone(330, 215, 0, .34, .022, "triangle"); this.tone(98, 44, .36, .24, .5); this.burst("lowpass", 420, .36, .14, .55); this.burst("bandpass", 1900, .385, .035, .2); break;
+      case "indicator": this.burst("bandpass", 1750, 0, .016, .3); this.burst("bandpass", 1150, .34, .016, .22); break;
+      case "lights": this.burst("highpass", 2600, 0, .012, .16); this.tone(620, 930, .01, .13, .035); break;
+      case "ready": [392, 587, 784].forEach((note, i) => this.tone(note, note * 1.002, i * .13, .75, .055)); break;
+      case "pilot-on": this.tone(523, 525, 0, .3, .07); this.tone(784, 786, .13, .5, .07); break;
+      case "pilot-off": this.tone(659, 655, 0, .24, .06); this.tone(440, 436, .13, .45, .06); break;
+      case "enter": this.burst("lowpass", 900, 0, .5, .1); this.tone(180, 90, 0, .4, .06); break;
+    }
   }
 
   /** short UI feedback */

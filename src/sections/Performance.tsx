@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -63,7 +64,7 @@ export default function Performance() {
               </svg>
               <div className="flex justify-between gap-3 font-mono-tech text-[12px] tracking-[0.08em] sm:tracking-[0.3em] opacity-75">
                 <span>0 KM/H</span>
-                <span>CURVA DE POTENCIA</span>
+                <span>{t("CURVA DE POTENCIA")}</span>
                 <span>{SPEC.topSpeed} KM/H</span>
               </div>
             </div>

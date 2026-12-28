@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -44,7 +45,7 @@ export default function Aero() {
         </span>
 
         <div className="flex h-full flex-col justify-between pt-24 sm:pt-28">
-          <Kicker index="02" label="Aerodinámica" data-rv="fade" />
+          <Kicker index="02" label={t("Aerodinámica")} data-rv="fade" />
 
           <div className="grid grid-cols-12 items-center gap-x-6 gap-y-10">
             <div className="col-span-12 lg:col-span-7">
@@ -59,7 +60,7 @@ export default function Aero() {
               <div className="border-t border-line pt-3 font-mono-tech" data-rv="right">
                 <p className="flex items-center gap-2 text-[12px] tracking-[0.3em] text-ion">
                   <span className="aero-dot inline-block h-1.5 w-1.5 rounded-full bg-ion" />
-                  FLUJO DE AIRE — SIMULACIÓN
+                  {t("FLUJO DE AIRE — SIMULACIÓN")}
                 </p>
               </div>
               <div className="mt-6 space-y-0">
@@ -91,9 +92,9 @@ export default function Aero() {
 
           <div className="flex items-center justify-between pb-2">
             <p className="font-mono-tech text-[12px] tracking-[0.3em] opacity-75" data-rv="fade">
-              64 PUNTOS DE PRESIÓN — 200 LECTURAS / S
+              {t("64 PUNTOS DE PRESIÓN — 200 LECTURAS / S")}
             </p>
-            <NextChapter to="performance" label="Prestaciones" />
+            <NextChapter to="performance" label={t("Prestaciones")} />
           </div>
         </div>
       </div>

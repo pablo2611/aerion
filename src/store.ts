@@ -192,7 +192,7 @@ export const useExperience = create<ExperienceState>((set) => ({
   engineView: false,
   environmentReady: false,
   cruiseSpeed: 80,
-  engineMode: "race",
+  engineMode: "electric",
   audioVolume: 80,
   voiceOn: false,
   menuOpen: false,

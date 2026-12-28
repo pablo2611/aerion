@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import { useEffect, useRef, useState } from "react";
 import { PAINTS } from "../data/content";
 import { driveCamera, runtime, useExperience } from "../store";
@@ -24,7 +25,7 @@ export default function DriveControls() {
   const [boostSeconds, setBoostSeconds] = useState(0);
   const [cooldown, setCooldown] = useState(0);
   const [busy, setBusy] = useState(false);
-  const [maneuver,setManeuver]=useState('Tráfico simulado · detección vinculada a la carretera');
+  const [maneuver,setManeuver]=useState(t("Tráfico simulado · detección vinculada a la carretera"));
   const session=useRef(0);
   const engineMode = useExperience(s=>s.engineMode);
   const volume = useExperience(s=>s.audioVolume);
@@ -52,6 +53,7 @@ export default function DriveControls() {
       if (e.key === "Escape") { runtime.driving = false; runtime.nitroUntil = 0; useExperience.setState({driving:false,cabinView:false,engineView:false}); }
     };
     window.addEventListener("keydown",closeFromKey);
+    let nextTick = 0;
     const timer = window.setInterval(() => {
       const now = performance.now();
       const boost = now < runtime.nitroUntil;
@@ -61,6 +63,7 @@ export default function DriveControls() {
       setBoostSeconds(Math.max(0,Math.ceil((runtime.nitroUntil-now)/1000)));
       setCooldown(Math.max(0,Math.ceil((runtime.nitroCooldownUntil-now)/1000)));
       sonic.hum(runtime.speed / 180, boost);
+      if (runtime.turn !== "off" && now > nextTick) { nextTick = now + 700; sonic.cue("indicator"); }
     },100);
     return () => {
       document.body.style.overflow = old;
@@ -87,9 +90,9 @@ export default function DriveControls() {
   const inspectEngine=()=>{runtime.speed=0;runtime.nitroUntil=0;useExperience.setState({engineView:!engineView,cabinView:false,drivingPaused:true,autonomous:false});if(!audio)void toggleMotor();};
   if (exploring || !driving) return null;
 
-  return <div className="fixed inset-0 z-[60] pointer-events-none text-white" role="region" aria-label="Experiencia en carretera">
+  return <div className="fixed inset-0 z-[60] pointer-events-none text-white" role="region" aria-label={t("Experiencia en carretera")}>
     <div className="drive-orbit absolute inset-0 pointer-events-auto touch-none"
-      tabIndex={0} role="group" aria-label="Vista 360 grados: arrastra para girar, usa scroll para acercar o las flechas del teclado para cambiar la vista"
+      tabIndex={0} role="group" aria-label={t("Vista 360 grados: arrastra para girar, usa scroll para acercar o las flechas del teclado para cambiar la vista")}
       onPointerDown={e=>{drag.current={active:true,x:e.clientX,y:e.clientY};e.currentTarget.setPointerCapture(e.pointerId);}}
       onPointerMove={e=>{
         if(!drag.current.active || cabin || performance.now()<runtime.nitroUntil)return;
@@ -106,42 +109,42 @@ export default function DriveControls() {
       }}
     />
     <div className="drive-heading absolute left-5 top-5 right-36">
-      <h2 className="font-display text-xl sm:text-3xl font-bold">AERION · En carretera</h2>
-      <p className="mt-1 text-sm">{cabin ? "Cabina sin volante" : "Gran turismo"} · {autonomous ? "Piloto IA" : "En espera"} · simulación 3D</p>
-      <p className="mt-2 text-xs text-white/85">Arrastra para girar 360° · scroll para acercar</p>
-      {!environmentReady&&<p role="status" className="mt-2 text-xs">Cargando entorno 3D…</p>}
+      <h2 className="font-display text-xl sm:text-3xl font-bold">{t("AERION · En carretera")}</h2>
+      <p className="mt-1 text-sm">{cabin ? t("Cabina minimalista") : t("Gran turismo")} · {autonomous ? t("Piloto IA") : t("En espera")}{" "}{t("· simulación 3D")}</p>
+      <p className="mt-2 text-xs text-white/85">{t("Arrastra para girar 360° · scroll para acercar")}</p>
+      {!environmentReady&&<p role="status" className="mt-2 text-xs">{t("Cargando entorno 3D…")}</p>}
     </div>
-    <button autoFocus className="absolute right-5 top-5 pointer-events-auto border border-white/50 bg-black/75 px-4 py-3" onClick={close}>Volver a la web</button>
+    <button autoFocus className="absolute right-5 top-5 pointer-events-auto border border-white/50 bg-black/75 px-4 py-3" onClick={close}>{t("Volver a la web")}</button>
     <div className={`drive-panel drive-controls pointer-events-auto absolute bottom-5 left-5 right-5 sm:right-auto ${cabin?"is-cabin":""} ${engineView?"is-engine":""}`}>
-      <div className="flex items-baseline justify-between gap-5"><strong className="font-display text-3xl tabular-nums">{displaySpeed} <span className="text-base">km/h</span></strong><button aria-pressed={paused} onClick={()=>{runtime.nitroUntil=0;useExperience.setState({engineView:false});setPaused(!paused);}}>{paused?'Continuar':'Pausar'}</button></div>
-      {!cabin && <p className="mt-1 text-xs text-white/85">{engineView?"Motor eléctrico · inspección detenida":`Marcha ${gear} / 7 · Máx. ${peak} km/h`}</p>}
-      {engineView && <div className="mt-3 text-sm leading-relaxed"><strong>AERION · Triax Vortech</strong><p>3 motores eléctricos de flujo axial · tracción integral con vectorización PulseVector.</p><dl className="engine-specs"><dt>Potencia / par</dt><dd>1.340 hp / 1.200 Nm</dd><dt>Arquitectura</dt><dd>800 V · inversor y cableado HV</dd><dt>Batería / refrigeración</dt><dd>IonVault 120 kWh · CryoLoop</dd><dt>0–100 / velocidad</dt><dd>2,1 s · 350 km/h de concepto</dd></dl><p className="text-xs text-white/70">Vista: dos motores traseros e inversor. Datos de diseño ficticios; 460 km/h y marchas corresponden al modo deportivo de simulación.</p></div>}
+      <div className="flex items-baseline justify-between gap-5"><strong className="font-display text-3xl tabular-nums">{displaySpeed} <span className="text-base">km/h</span></strong><button aria-pressed={paused} onClick={()=>{runtime.nitroUntil=0;useExperience.setState({engineView:false});setPaused(!paused);}}>{paused?t("Continuar"):t("Pausar")}</button></div>
+      {!cabin && <p className="mt-1 text-xs text-white/85">{engineView?t("Motor eléctrico · inspección detenida"):t("Marcha {g} / 7 · Máx. {p} km/h",{g:gear,p:peak})}</p>}
+      {engineView && <div className="mt-3 text-sm leading-relaxed"><strong>AERION · Triax Vortech</strong><p>{t("3 motores eléctricos de flujo axial · tracción integral con vectorización PulseVector.")}</p><dl className="engine-specs"><dt>{t("Potencia / par")}</dt><dd>1.340 hp / 1.200 Nm</dd><dt>{t("Arquitectura")}</dt><dd>{t("800 V · inversor y cableado HV")}</dd><dt>{t("Batería / refrigeración")}</dt><dd>IonVault 120 kWh · CryoLoop</dd><dt>{t("0–100 / velocidad")}</dt><dd>{t("2,1 s · 350 km/h de concepto")}</dd></dl><p className="text-xs text-white/70">{t("Vista: dos motores traseros e inversor. Datos de diseño ficticios; 460 km/h y marchas corresponden al modo deportivo de simulación.")}</p></div>}
       <div className="mt-3 flex flex-wrap gap-2">
-        <button className="drive-nitro" disabled={paused||engineView||cooldown>0||busy} onClick={()=>void nitro()}>{boostSeconds>0?'NITRO · '+boostSeconds+'s':cooldown>0?'Recarga · '+cooldown+'s':'Nitro'}</button>
-        <button onClick={()=>{if(engineView)inspectEngine();else useExperience.setState({cabinView:!cabin,engineView:false});}}>{engineView?'Cerrar motor':cabin?'Exterior':'Cabina IA'}</button>
-        <button aria-expanded={expanded} aria-controls="drive-settings" onClick={()=>setExpanded(!expanded)}>{expanded?'Cerrar ajustes':'Ajustes'}</button>
+        <button className="drive-nitro" disabled={paused||engineView||cooldown>0||busy} onClick={()=>void nitro()}>{boostSeconds>0?t("NITRO · ")+boostSeconds+'s':cooldown>0?t("Recarga · ")+cooldown+'s':'Nitro'}</button>
+        <button onClick={()=>{if(engineView)inspectEngine();else useExperience.setState({cabinView:!cabin,engineView:false});}}>{engineView?t("Cerrar motor"):cabin?t("Exterior"):t("Cabina IA")}</button>
+        <button aria-expanded={expanded} aria-controls="drive-settings" onClick={()=>setExpanded(!expanded)}>{expanded?t("Cerrar ajustes"):t("Ajustes")}</button>
       </div>
       {expanded && <div id="drive-settings">
-      <button className="mt-3 w-full" disabled={busy} aria-pressed={audio} onClick={()=>void toggleMotor()}>{busy?'Iniciando…':audio?'Silenciar motor':'Activar motor'}</button>
-      <p role="status" className="mt-2 text-xs leading-relaxed text-white/85">{error || (boostSeconds>0?(cabin?'Impulso activo · vista de cabina':'Impulso activo · cámara de escapes'):audio?paused?'Motor en ralentí · música solo en la web':'Motor y ambiente de conducción · sin música':'Activa el motor para escuchar la conducción.')}</p>
-      <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Vistas del carro">
-        <label>Vista <select aria-label="Vista exterior" defaultValue="" onChange={e=>{view(Number(e.target.value));}}><option value="" disabled>Elegir ángulo</option><option value="0.1">Frente</option><option value="1.570796">Lateral</option><option value="2.741593">Trasera</option></select></label>
-        <button aria-pressed={engineView} onClick={inspectEngine}>{engineView?'Cerrar motor':'Ver motor'}</button>
+      <button className="mt-3 w-full" disabled={busy} aria-pressed={audio} onClick={()=>void toggleMotor()}>{busy?t("Iniciando…"):audio?t("Silenciar motor"):t("Activar motor")}</button>
+      <p role="status" className="mt-2 text-xs leading-relaxed text-white/85">{error || (boostSeconds>0?(cabin?t("Impulso activo · vista de cabina"):t("Impulso activo · cámara de escapes")):audio?paused?t("Motor en ralentí · música solo en la web"):t("Motor y ambiente de conducción · sin música"):t("Activa el motor para escuchar la conducción."))}</p>
+      <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label={t("Vistas del carro")}>
+        <label>{t("Vista")}{" "}<select aria-label={t("Vista exterior")} defaultValue="" onChange={e=>{view(Number(e.target.value));}}><option value="" disabled>{t("Elegir ángulo")}</option><option value="0.1">{t("Frente")}</option><option value="1.570796">{t("Lateral")}</option><option value="2.741593">{t("Trasera")}</option></select></label>
+        <button aria-pressed={engineView} onClick={inspectEngine}>{engineView?t("Cerrar motor"):t("Ver motor")}</button>
       </div>
-      <div className="mt-3 grid grid-cols-2 gap-2" role="group" aria-label="Direccionales y cambio de carril"><button disabled={paused||boostSeconds>0} onClick={()=>changeLane('left')}>← Izquierda</button><button disabled={paused||boostSeconds>0} onClick={()=>changeLane('right')}>Derecha →</button></div>
+      <div className="mt-3 grid grid-cols-2 gap-2" role="group" aria-label={t("Direccionales y cambio de carril")}><button disabled={paused||boostSeconds>0} onClick={()=>changeLane('left')}>{t("← Izquierda")}</button><button disabled={paused||boostSeconds>0} onClick={()=>changeLane('right')}>{t("Derecha →")}</button></div>
       <p role="status" className="mt-2 text-xs text-white/85">{maneuver}</p>
       <details className="mt-3">
-        <summary className="cursor-pointer py-2 text-sm">Velocidad, sonido y color</summary>
-        <div className="my-3 flex gap-2" role="group" aria-label="Tipo de motor">
-          <button className={engineMode === "electric" ? "!border-ion !bg-ion/20" : ""} aria-pressed={engineMode === "electric"} onClick={()=>sonic.setEngineMode("electric")}>Eléctrico</button>
-          <button className={engineMode === "race" ? "!border-ion !bg-ion/20" : ""} aria-pressed={engineMode === "race"} onClick={()=>sonic.setEngineMode("race")}>Carrera</button>
+        <summary className="cursor-pointer py-2 text-sm">{t("Velocidad, sonido y color")}</summary>
+        <div className="my-3 flex gap-2" role="group" aria-label={t("Tipo de motor")}>
+          <button className={engineMode === "electric" ? "!border-ion !bg-ion/20" : ""} aria-pressed={engineMode === "electric"} onClick={()=>sonic.setEngineMode("electric")}>{t("Eléctrico")}</button>
+          <button className={engineMode === "race" ? "!border-ion !bg-ion/20" : ""} aria-pressed={engineMode === "race"} onClick={()=>sonic.setEngineMode("race")}>{t("Carrera")}</button>
         </div>
-        <p className="mb-3 text-xs text-white/85">{engineMode === "race" ? "Motor grabado / respuesta a velocidad y nitro" : "Motor eléctrico / sonido digital"}</p>
-        <label htmlFor="drive-speed">Velocidad · {speed} km/h</label><input id="drive-speed" type="range" min="20" max="420" step="10" value={speed} onChange={e=>setSpeed(Number(e.target.value))}/>
-        <label htmlFor="drive-volume">Volumen del motor · {volume}%</label><input id="drive-volume" type="range" min="0" max="100" value={volume} onChange={e=>sonic.setVolume(Number(e.target.value)/100)}/>
-        <div className="my-3 flex flex-wrap gap-2" role="group" aria-label="Color del carro">{PAINTS.map(p=><button key={p.id} aria-label={p.name} aria-pressed={paint===p.id} onClick={()=>useExperience.getState().setConfig({paint:p.id})} style={{background:p.hex,outline:paint===p.id?'2px solid #fff':undefined,minHeight:32,width:32,padding:0}}/>)}</div>
+        <p className="mb-3 text-xs text-white/85">{engineMode === "race" ? t("Motor grabado / respuesta a velocidad y nitro") : t("Motor eléctrico / sonido digital")}</p>
+        <label htmlFor="drive-speed">{t("Velocidad ·")}{" "}{speed} km/h</label><input id="drive-speed" type="range" min="20" max="420" step="10" value={speed} onChange={e=>setSpeed(Number(e.target.value))}/>
+        <label htmlFor="drive-volume">{t("Volumen del motor ·")}{" "}{volume}%</label><input id="drive-volume" type="range" min="0" max="100" value={volume} onChange={e=>sonic.setVolume(Number(e.target.value)/100)}/>
+        <div className="my-3 flex flex-wrap gap-2" role="group" aria-label={t("Color del carro")}>{PAINTS.map(p=><button key={p.id} aria-label={p.name} aria-pressed={paint===p.id} onClick={()=>useExperience.getState().setConfig({paint:p.id})} style={{background:p.hex,outline:paint===p.id?'2px solid #fff':undefined,minHeight:32,width:32,padding:0}}/>)}</div>
       </details>
-      <p className="mt-2 text-[11px] leading-relaxed text-white/70">Nitro y escapes ficticios para esta experiencia.</p>
+      <p className="mt-2 text-[11px] leading-relaxed text-white/70">{t("Nitro y escapes ficticios para esta experiencia.")}</p>
       </div>}
     </div>
   </div>;

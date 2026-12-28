@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import { Component, Suspense, lazy, useEffect, type ReactNode } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -20,6 +21,7 @@ import { runtime, useExperience, detectQuality } from "./store";
 import { CHAPTERS } from "./data/content";
 import { AERION_MODEL } from "./data/model";
 import { sonic } from "./audio";
+import { connectCarSounds } from "./soundEvents";
 
 /* Three.js is most of the download: text and controls appear without waiting for it. */
 const Scene = lazy(() => import("./three/Scene"));
@@ -66,6 +68,7 @@ function VehicleFallback() {
 export default function App() {
   const graphicsError = useExperience(s => s.graphicsError);
   const modal = useExperience(s => s.exploreOpen || s.driving || s.menuOpen);
+  useEffect(connectCarSounds, []);
   /* ------------------- engine: scroll / pointer / device ------------- */
   useEffect(() => {
     const quality = detectQuality();
@@ -173,15 +176,15 @@ export default function App() {
   return (
     <>
       <a href="#design" className="skip-link">
-        Saltar al contenido
+        {t("Saltar al contenido")}
       </a>
       <SceneBoundary>
         <Suspense fallback={null}><Scene /></Suspense>
       </SceneBoundary>
       <VehicleFallback />
       {graphicsError && <div className="graphics-recovery" role="status">
-        <p>La vista 3D se ha pausado. Puedes seguir explorando la web.</p>
-        <button onClick={() => window.location.reload()}>Reintentar vista 3D</button>
+        <p>{t("La vista 3D se ha pausado. Puedes seguir explorando la web.")}</p>
+        <button onClick={() => window.location.reload()}>{t("Reintentar vista 3D")}</button>
       </div>}
       <div className="journey-progress" aria-hidden="true"/>
       <div className="noise-overlay" aria-hidden="true" />

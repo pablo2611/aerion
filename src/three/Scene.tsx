@@ -122,6 +122,7 @@ function Rig() {
   const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera;
   const size = useThree((s) => s.size);
   const look = useRef(new THREE.Vector3(0, 0.55, 0));
+  const wasCabin = useRef(false);
   const quality = useExperience(s => s.quality);
   const driving = useExperience(s => s.driving);
   const exploreOpen = useExperience((s) => s.exploreOpen);
@@ -144,9 +145,9 @@ function Rig() {
       look.current.lerp(focus.set(-1.55,.95,0),1-Math.exp(-4*dtc));
       targetFov=size.width/size.height<.78?60:43;
     } else if (cabin) {
-      targetPos = target.set(size.width / size.height < 0.78 ? 0.20 : 0.30, 1.29, 0);
-      look.current.lerp(focus.set(1.65, 0.99, 0), 1 - Math.exp(-5 * dtc));
-      targetFov = size.width / size.height < 0.78 ? 125 : size.width<768?92:77;
+      targetPos = target.set(0.22, 1.32, -0.03);
+      look.current.lerp(focus.set(1.65, 0.93, size.width / size.height < 0.78 ? 0.2 : 0.02), 1 - Math.exp(-5 * dtc));
+      targetFov = size.width / size.height < 0.78 ? 108 : size.width<768?86:77;
     } else if (freeView) {
       const v = vehicleCamera;
       const idleMs = performance.now() - v.lastInput;
@@ -201,6 +202,11 @@ function Rig() {
       look.current.z = damp(look.current.z, cam.tz, 3.2, dtc);
     }
     const k = reduced ? 14 : cabin ? 8.5 : freeView ? 8.5 : 4;
+    if (cabin && !wasCabin.current) {
+      // Cut straight to the seat instead of flying through doors and upholstery.
+      c.position.copy(targetPos); look.current.copy(focus); c.fov = targetFov;
+    }
+    wasCabin.current = cabin;
     c.position.x = damp(c.position.x, targetPos.x, k, dtc);
     c.position.y = damp(c.position.y, targetPos.y, k, dtc);
     c.position.z = damp(c.position.z, targetPos.z, k, dtc);
@@ -301,10 +307,13 @@ function Stage() {
       <directionalLight position={[-6, 3.5, -5]} intensity={0.35} color={isConfig ? "#ffffff" : "#7fd4ff"} />
       <directionalLight position={[1, 1.4, -8]} intensity={0.22} color="#ffbfa7" />
       {/* Baked studio reflections provide the strips without per-pixel area lights. */}
-      <Environment resolution={quality === "LOW" ? 64 : 128} frames={1}>
+      <Environment resolution={quality === "LOW" ? 128 : 256} frames={1}>
         <Lightformer intensity={0.65} position={[0, 4, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[12, 8, 1]} color="#d7dedb" />
         <Lightformer intensity={0.45} position={[-8, 2, 0]} rotation={[0, Math.PI / 2, 0]} scale={[6, 1.2, 1]} color="#cfe8ff" />
         <Lightformer intensity={0.35} position={[8, 1.6, 0]} rotation={[0, -Math.PI / 2, 0]} scale={[5, 0.8, 1]} color="#ffe9d8" />
+        {/* Two narrow softboxes draw the long highlights along the shoulders. */}
+        <Lightformer intensity={2.6} position={[1, 3.2, 5.5]} rotation={[0.55, Math.PI, 0]} scale={[11, 0.35, 1]} color="#ffffff" />
+        <Lightformer intensity={2.2} position={[-1, 3.4, -5.5]} rotation={[-0.55, 0, 0]} scale={[11, 0.3, 1]} color="#eaf4ff" />
         <Lightformer intensity={0.2} position={[0, 1, -9]} scale={[7, 0.5, 1]} color="#5fe8ff" />
       </Environment>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]} scale={[driving?3:1,driving?.15:1,1]}>

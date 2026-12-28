@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import { enterRoad } from "../vehicleActions";
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
@@ -35,17 +36,17 @@ export default function Hero() {
     document.getElementById(id)?.scrollIntoView({ behavior: prefersReduced() ? "auto" : "smooth" });
 
   return (
-    <section id="top" className="relative h-[100dvh] min-h-[620px]" aria-label="AERION ONE — presentación">
+    <section id="top" className="relative h-[100dvh] min-h-[620px]" aria-label={t("AERION ONE — presentación")}>
       <div ref={root} className="pointer-events-none relative h-full px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(6rem,calc(env(safe-area-inset-top)+4.8rem))] sm:px-10 sm:pt-28">
         {/* meta lines */}
         <div className="flex items-start justify-between font-mono-tech text-[12px] tracking-[0.3em] opacity-70">
           <p className="hero-meta">{BRAND.premiere}</p>
-          <p className="hero-meta hidden sm:block">PRESENTACIÓN — 00 / 09</p>
+          <p className="hero-meta hidden sm:block">{t("PRESENTACIÓN — 00 / 09")}</p>
         </div>
 
         {/* The title is held in its own upper plane, preserving a wide central stage for the car. */}
         <div className="hero-title absolute left-5 top-[20%] sm:left-10 sm:top-[18%] lg:top-[17%]">
-          <h1 className="sr-only">AERION ONE — {BRAND.tagline}</h1>
+          <h1 className="sr-only">{t("AERION ONE —")}{" "}{BRAND.tagline}</h1>
           <div aria-hidden="true" className="select-none">
             <div className="overflow-hidden">
               <div className="flex">
@@ -72,34 +73,34 @@ export default function Hero() {
             </p>
             <div className="hero-meta pointer-events-auto mt-6 flex flex-wrap items-center gap-4">
               <Magnetic as="button" onClick={() => setExplore(true)} className="btn-solid" data-cursor data-cursor-expand>
-                Explorar el coche
+                {t("Explorar el coche")}
               </Magnetic>
               <Magnetic as="button" onClick={() => go("configurator")} className="btn-ghost" data-cursor>
-                Configurar el mío
+                {t("Configurar el mío")}
               </Magnetic>
             </div>
           </div>
           <div className="hero-meta pointer-events-auto flex max-w-[240px] flex-col items-start gap-3 md:hidden">
-            <p className="text-[12px] leading-relaxed opacity-75">Un gran turismo eléctrico hecho de aire y luz.</p>
+            <p className="text-[12px] leading-relaxed opacity-75">{t("Un gran turismo eléctrico hecho de aire y luz.")}</p>
             <Magnetic as="button" onClick={() => setExplore(true)} className="btn-solid" data-cursor>
-              Explorar el coche
+              {t("Explorar el coche")}
             </Magnetic>
             <Magnetic as="button" onClick={() => go("configurator")} className="btn-ghost" data-cursor>
-              Configurar el mío
+              {t("Configurar el mío")}
             </Magnetic>
           </div>
-          <button disabled={!ready} onClick={enterRoad} className="hero-meta pointer-events-auto btn-ghost shrink-0">Ver en carretera</button>
+          <button disabled={!ready} onClick={enterRoad} className="hero-meta pointer-events-auto btn-ghost shrink-0">{t("Ver en carretera")}</button>
           <div className="hero-meta hidden flex-col items-end gap-1.5 font-mono-tech text-[12px] tracking-[0.3em] opacity-75 xl:flex" aria-hidden="true">
             <span>1.340 HP — TRIAX VORTECH</span>
             <span>705 KM — IONVAULT 120</span>
             <span>0,197 Cx — AEROWEAVE</span>
           </div>
           <div className="hero-hint pointer-events-none absolute bottom-0 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2 opacity-0 sm:flex">
-            <span className="font-mono-tech text-[12px] tracking-[0.4em] opacity-75">DESLIZA</span>
+            <span className="font-mono-tech text-[12px] tracking-[0.4em] opacity-75">{t("DESLIZA")}</span>
             <span className="hero-line block h-10 w-px bg-current" />
           </div>
           <div className="hero-hint pointer-events-none flex flex-col items-center gap-1.5 opacity-0 sm:hidden" aria-hidden="true">
-            <span className="font-mono-tech text-[12px] tracking-[0.35em] opacity-75">DESLIZA</span>
+            <span className="font-mono-tech text-[12px] tracking-[0.35em] opacity-75">{t("DESLIZA")}</span>
             <span className="hero-line block h-5 w-px bg-current" />
           </div>
         </div>

@@ -524,7 +524,7 @@ header { --fg:#f2f4f6; --bg-inv:#04060a; color:#f2f4f6; /* Casi opaca: si es opa
   .cabin-screen-ai .screen-ai-talk,.cabin-screen-ai form { margin-top:3px; }
   .cabin-screen-ai input { padding:3px 6px; }
   .screen-ai-status { margin-top:3px; font-size:10px; }
-  .drive-controls.is-cabin { top:auto; bottom:12px; left:12px; right:auto; width:238px; max-height:21dvh; }
+  .drive-controls.is-cabin { top:auto; bottom:12px; left:12px; right:12px; width:auto; max-height:30dvh; }
 }
 @media(prefers-reduced-motion:reduce) { .screen-voice-wave.is-active i { animation:none; height:14px; } }
 @media(max-width:767px){ .drive-panel {padding:14px;} .nav-reserve,.nav-audio-label {display:none;} }
@@ -672,3 +672,8 @@ html[data-theme="light"] .vehicle-fallback-image, html[data-theme="light"] .vehi
   .story-chapter:not(#configurator, #finale) > .chapter-stage > div > .flex { height: auto; min-height: 100svh; }
   .story-chapter:not(#configurator, #finale) > .chapter-stage > div > .flex { gap: 24px; padding-bottom: 16px; }
 }
+.drive-panel strong { white-space: nowrap; }
+/* El volante queda a la izquierda: en cabina el panel pasa a la derecha. */
+@media (min-width: 768px) { .drive-controls.is-cabin { left: auto; right: 20px; } }
+.lang-select { color: inherit; max-width: 8.5rem; }
+.lang-select option { color: #0b0d10; background: #fff; }
