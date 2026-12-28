@@ -643,8 +643,8 @@ header { --fg:#f2f4f6; --bg-inv:#04060a; color:#f2f4f6; /* Casi opaca: si es opa
 
 /* Titulares: la línea más larga cabe siempre en su columna. */
 .headline { container-type: inline-size; width: 100%; letter-spacing: -.02em; }
-.headline-line { display: block; white-space: nowrap; line-height: 1.04; font-size: min(12vw, calc(100cqw / (var(--chars) * 1.12))); }
-@media (min-width: 1024px) { .headline-line { font-size: min(var(--max), 15vh, calc(100cqw / (var(--chars) * 1.12))); } }
+.headline-line { display: block; white-space: nowrap; line-height: 1.04; font-size: min(12vw, calc(100cqw / (var(--em-width) * 1.01))); }
+@media (min-width: 1024px) { .headline-line { font-size: min(var(--max), 15vh, calc(100cqw / (var(--em-width) * 1.01))); } }
 
 /* Velo sobre el 3D: mantiene legible el texto que pasa por delante del coche. */
 .chapter-stage::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(0deg, #04060ae0, #04060a80 45%, #04060a26 75%); }

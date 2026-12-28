@@ -9,7 +9,7 @@ const base = `http://127.0.0.1:4179${process.env.GITHUB_ACTIONS ? '/aerion/' : '
 let browser;
 try {
   for (let i = 0; i < 40; i++) { try { if ((await fetch(base)).ok) break; } catch { /* starting */ } await new Promise(r => setTimeout(r, 250)); }
-  browser = await playwright[name].launch(name === 'chromium' ? { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] } : {});
+  browser = await playwright[name].launch(name === 'chromium' ? { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] } : name === 'firefox' ? { firefoxUserPrefs: { 'webgl.force-enabled': true, 'webgl.disabled': false, 'webgl.enable-debug-renderer-info': false } } : {});
   for (const [lang, viewport, label] of [['es', { width: 1366, height: 768 }, 'Explorar'], ['en', { width: 390, height: 844 }, 'Explore'], ['de', { width: 360, height: 740 }, 'Auto'], ['fr', { width: 1024, height: 768 }, 'Explorer'], ['pt', { width: 1920, height: 1080 }, 'Explorar']]) {
     const page = await browser.newPage({ viewport });
     const errors = [];

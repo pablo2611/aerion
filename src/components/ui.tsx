@@ -1,5 +1,6 @@
 import { t, formatNumber } from "../i18n";
 export { formatNumber };
+import widths from "../fonts/displayWidths.json";
 import { useEffect, useRef, useState, type ReactNode, type CSSProperties, type KeyboardEvent } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -33,9 +34,10 @@ export function radioKeys(event: KeyboardEvent<HTMLElement>) {
 
 /** Sizes itself so the longest line always fits its column: no word is ever clipped. */
 export function Headline({ lines, outline = [], max }: { lines: string[]; outline?: number[]; max: string }) {
-  const longest = Math.max(...lines.map((line) => line.length));
+  // Real glyph widths (in em), so any language fits: "SCULPTED" is far wider than "SILENCIO".
+  const longest = Math.max(...lines.map((line) => [...line].reduce((sum, char) => sum + ((widths as Record<string, number>)[char] ?? 1.1), 0)));
   return (
-    <h2 className="headline font-display font-extrabold" style={{ "--chars": longest, "--max": max } as CSSProperties}>
+    <h2 className="headline font-display font-extrabold" style={{ "--em-width": longest.toFixed(2), "--max": max } as CSSProperties}>
       {lines.map((line, i) => (
         <span key={line} className={`headline-line ${outline.includes(i) ? "text-outline" : ""}`} data-rv="up">{line} </span>
       ))}
