@@ -1,32 +1,155 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="es">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#05070a" />
-    <meta
-      name="description"
-      content="AERION ONE — a zero-emission grand tourer of 1,340 hp, 0.197 drag and 705 km of autonomy. The air, engineered. World premiere, Genoa 2027."
-    />
-    <title>AERION ONE — The Air, Engineered</title>
-    <link
-      rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2305070a'/%3E%3Cpath d='M6 24 L16 7 L26 24' stroke='%235fe8ff' stroke-width='2.6' fill='none'/%3E%3C/svg%3E"
-    />
+    <meta name="theme-color" content="#c9c9c6" />
+    <meta name="description" content="Tesla Model 3 en 3D y en tiempo real: ponle nombre, ábrelo, mira su batería por dentro, cárgalo y condúcelo." />
+    <title>Tesla Model 3 en 3D, proyecto independiente</title>
+    <meta property="og:title" content="Model 3 en 3D, proyecto independiente" />
+    <meta property="og:description" content="Ponle nombre, ábrelo, mira su batería por dentro, cárgalo y condúcelo." />
+    <meta property="og:url" content="https://pablo2611.github.io/model-3/" />
+    <meta property="og:image" content="https://pablo2611.github.io/model-3/model-3/foto/costa.webp" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23c40f1c'/%3E%3Cpath d='M5 26V14h4v12zM11 26V6h4v20zM17 26V18h4v8zM23 26v-3h4v3z' fill='%23fff'/%3E%3C/svg%3E" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Space+Grotesk:wght@300;400;500&family=IBM+Plex+Mono:wght@400;500&display=swap"
-      rel="stylesheet"
-    />
+    <link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,100..900&family=Instrument+Sans:wght@400..600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/src/model-3/style.css" />
   </head>
-  <body style="background: #05070a">
-    <div id="root"></div>
-    <noscript>
-      <div style="padding: 24px; font-family: monospace; color: #f2f4f6; background: #05070a">
-        AERION ONE — the air, engineered. This experience requires JavaScript and WebGL.
-      </div>
-    </noscript>
-    <script type="module" src="/src/main.tsx"></script>
+  <body class="loading">
+    <div id="load" role="status" aria-label="Cargando"><canvas id="sign"></canvas></div>
+    <canvas id="gl" aria-hidden="true"></canvas>
+      <canvas id="tags" aria-hidden="true"></canvas>
+
+    <div id="film" aria-hidden="true"><i></i><i></i><b>MODEL 3</b></div>
+    <header>
+      <a href="#palabra" class="logo" aria-label="Model 3, volver al principio"><canvas id="logo"></canvas></a>
+      <div class="status"><p id="bat" class="glass" role="img" aria-label="Autonomía restante"><i></i><span id="batKm">430 km</span></p><button id="snd" class="glass" type="button" aria-pressed="false"><span>Sonido</span><i aria-hidden="true"><b></b><b></b><b></b><b></b></i></button><button id="menu" class="glass" type="button" aria-expanded="false" aria-controls="route" aria-label="Índice"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" /><circle cx="12" cy="12" r="11" pathLength="1" /><path d="M8 10h8" /><path d="M8 14h8" /></svg><span>Inicio</span></button></div>
+    </header>
+
+    <nav id="route" class="glass" aria-label="Índice"><a href="#palabra" data-p="0"><span>Inicio</span></a><a href="#llega" data-p="0.7"><span>Llegada</span></a><a href="#tuyo" data-p="0.5"><span>Color</span></a><a href="#abre" data-p="0.3"><span>Frunk</span></a><a href="#bateria" data-p="0.36"><span>Batería</span></a><a href="#dias" data-p="0.5"><span>Autonomía</span></a><a href="#carga" data-p="0.7"><span>Carga</span></a><a href="#llave" data-p="0.38"><span>Llave</span></a><a href="#dentro" data-p="0.24"><span>Interior</span></a><a href="#camaras" data-p="0.3"><span>Cámaras</span></a><a href="#acelera" data-p="0.35"><span>Aceleración</span></a><a href="#galeria" data-p="0.05"><span>Galería</span></a><a href="#fin" data-p="0.6"><span>Final</span></a></nav>
+
+    <main>
+      <section id="palabra">
+        <div class="pin">
+          <h1 class="sr">Tesla Model 3 Standard Range Plus</h1>
+          <form class="ask on" id="ask" autocomplete="off">
+            <label for="w">Ponle nombre a tu Model 3</label>
+            <input id="w" name="w" maxlength="8" value="MODEL 3" spellcheck="false" autocapitalize="characters" enterkeyhint="done" />
+            <div class="picks seg glass"><button type="button" data-w="MODEL 3">Model 3</button><button type="button" data-w="VOLTIO">Voltio</button><button type="button" data-w="TESLA">Tesla</button></div>
+            <small>Proyecto personal e independiente, sin relación con Tesla, Inc.</small>
+          </form>
+        </div>
+      </section>
+
+      <section id="llega">
+        <div class="pin"><div class="say right low" data-a=".52" data-b=".98"><h2>Así llega.</h2><p class="duo"><span>Un motor eléctrico detrás, la batería bajo el suelo y ninguna marcha que cambiar.</span><span>Toda la fuerza está disponible desde parado.</span></p></div></div>
+      </section>
+
+      <section id="tuyo">
+        <div class="pin"><div class="say right low" data-a=".12" data-b=".42"><h2>¿Y el tuyo?</h2><p class="duo"><span>Con un coeficiente de 0,23, el aire resbala por la carrocería y la batería llega más lejos.</span><span>Cinco pinturas y la misma forma. Arrastra el coche para verlo entero.</span></p><div class="paints glass" id="paints" role="group" aria-label="Color del coche"></div>
+            <div class="dock" id="dock" role="group" aria-label="Abrir y encender">
+              <button type="button" data-k="luz" aria-pressed="false"><i class="glass"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6c5 0 9 2 9 6s-4 6-9 6zM6.5 8 3 7M6.5 12H2.5M6.5 16 3 17" /></svg></i><span>Luces</span></button>
+              <button type="button" data-k="inter" aria-pressed="false"><i class="glass"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.500 6.500v3.200h-0v4.600h0v3.200L3 12zM13.500 6.500v11L21 12z" /></svg></i><span>Intermitente</span></button>
+              <button type="button" data-k="capo" aria-pressed="false"><i class="glass"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 16.5v-3c3-1.6 5.500-2 8.500-2l4-3.500h3.500c1.600 0 3 2 3 4.500v4zM10.500 11 3.500 6.500" /></svg></i><span>Frunk</span></button>
+              <button type="button" data-k="mal" aria-pressed="false"><i class="glass"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.500 16.500v-3c-3-1.600-4-2-6-2l-4-3.500H8c-2.500 0-5.500 2-5.500 4.500v4zM15.500 11l5-5.500" /></svg></i><span>Maletero</span></button>
+              <button type="button" data-k="puertas" aria-pressed="false"><i class="glass"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11l6-7h8v16zM5 11h14M14.500 14.500H17" /></svg></i><span>Puertas</span></button>
+            </div></div>
+          <div class="say right low" data-a=".58" data-b=".85"><h2>Lleva su nombre.</h2><p class="duo"><span>El que elegiste ya está en la chapa, y te saluda en la pantalla al abrir la puerta.</span><span>Hasta ocho letras o números. Cámbialo cuando quieras.</span></p><form id="plateForm" class="plate glass" autocomplete="off"><label class="sr" for="plate">Nombre para la chapa</label><input id="plate" maxlength="8" value="MODEL 3" spellcheck="false" autocapitalize="characters" enterkeyhint="done" /></form></div></div>
+      </section>
+
+      <section id="abre">
+        <div class="pin">
+          <div class="say left top" data-a=".12" data-b=".46"><h2>Frunk: un maletero delante.</h2><p class="duo"><span>El motor va en el eje trasero y la batería, bajo el suelo.</span><span>Sin correas, sin bujías y sin cambios de aceite.</span></p></div>
+          <div class="say right top" data-a=".56" data-b=".92"><h2>Detrás cabe el resto.</h2><p class="duo"><span>Los asientos se abaten y el maletero llega hasta delante.</span><span>Con los respaldos plegados caben cargas largas.</span></p></div>
+        </div>
+      </section>
+
+      <section id="bateria">
+        <div class="pin">
+          <div class="say left low" data-a=".2" data-b=".42"><h2>La batería es el suelo.</h2><p class="duo"><span>Va tumbada entre los dos ejes. Con tanto peso tan abajo, el coche apenas se inclina en las curvas.</span><span>Al ser plana y rígida, también refuerza el fondo del coche.</span></p></div>
+          <div class="say left low" data-a=".48" data-b=".64"><h2>Miles de pilas pequeñas.</h2><p class="duo"><span>Son 2.976, algo más gordas que una pila de linterna. Entre las filas circula líquido que las enfría o las calienta.</span><span>A la temperatura justa, cargan más rápido y duran más años.</span></p></div>
+          <div class="say left low" data-a=".7" data-b=".88"><h2>Y un solo motor, detrás.</h2><p class="duo"><span>La energía llega por los cables naranjas y hace girar el rotor. No hay embrague ni cambio: una sola marcha basta.</span><span>Al levantar el pie se invierte: frena el coche y devuelve energía a la batería.</span></p></div>
+        </div>
+      </section>
+
+      <section id="dias">
+        <div class="pin">
+          <div class="say left top" data-a=".1" data-b=".92"><h2 id="every"></h2></div>
+          <div class="say wide low" data-a=".1" data-b=".92">
+            <label class="km" for="km"><span>¿Cuánto conduces al día?</span><output id="kmv" for="km"></output></label>
+            <input id="km" type="range" min="10" max="215" step="5" value="45" />
+            <p class="duo"><span id="nights"></span><span>Al frenar, el motor trabaja al revés y devuelve energía a la batería.</span></p>
+          </div>
+        </div>
+      </section>
+
+      <section id="carga">
+        <div class="pin">
+          <div class="say left low" data-a=".04" data-b=".17"><h2>Aparca de espaldas.</h2><p>La toma está en la aleta trasera izquierda. Marcha atrás hasta el poste, y el cable llega de sobra.</p></div>
+          <div class="say left low" data-a=".21" data-b=".36"><h2>La toma va escondida.</h2><p class="duo"><span>Es parte del piloto izquierdo. La tapa se levanta sola cuando se acerca el conector.</span><span>Al soltar la manguera, la tapa baja y no queda rastro.</span></p></div>
+          <div class="say left low" data-a=".39" data-b=".52"><h2>La luz te dice qué pasa.</h2><ul class="leds"><li style="--l:#eef3ff">Blanca: lista para enchufar</li><li style="--l:#4d86ff">Azul: el coche y el poste se entienden</li><li style="--l:#2be06c">Verde y latiendo: está cargando</li></ul></div>
+          <div class="say left low charge" data-a=".57" data-b=".92">
+            <div class="seg glass" id="srcs" role="group" aria-label="Dónde cargas"><button type="button" data-i="0" aria-pressed="false">Enchufe</button><button type="button" data-i="1" aria-pressed="false">Cargador de casa</button><button type="button" data-i="2" aria-pressed="true">Supercharger</button></div>
+            <div class="volt"><p><output id="pct">14</output><span>%</span></p><svg id="curve" viewBox="-6 0 312 80" role="img" aria-label="La potencia baja a medida que la batería se llena"><defs><clipPath id="cvC"><rect id="cvClip" x="0" y="0" width="0" height="80" /></clipPath></defs><path id="cvA" /><path id="cvB" clip-path="url(#cvC)" /><g id="cvDot"><circle r="10" /><circle r="4.500" /></g></svg></div>
+            <p id="tale"></p>
+            <div class="seg glass" id="stations" role="group" aria-label="Estación de Supercharger"></div>
+            <p class="stop"><strong id="stName"></strong><span id="stAt"></span><span id="stNum"></span><a id="stUrl" target="_blank" rel="noopener">Cómo llegar</a></p>
+          </div>
+        </div>
+      </section>
+
+      <section id="llave">
+        <div class="pin">
+          <div class="say left low" data-a=".19" data-b=".53"><h2>La llave es una tarjeta.</h2><p class="duo"><span>Cabe en la cartera y no lleva pila. Apóyala en el pilar, justo bajo la cámara, y el coche se abre.</span><span>Con el móvil en el bolsillo, ni siquiera hace falta sacarla.</span></p></div>
+          <div class="say left low" data-a=".62" data-b=".84"><h2>Aprieta aquí, tira de allá.</h2><p class="duo"><span>El tirador va a ras de la puerta para no frenar el aire. Empujas la parte ancha con el pulgar y la otra punta sale a tu mano.</span><span>Al soltarlo, vuelve solo a su sitio.</span></p></div>
+        </div>
+      </section>
+
+      <section id="dentro">
+        <div class="pin">
+          <div class="say left low" data-a=".1" data-b=".172"><h2>Déjala detrás de los posavasos.</h2><p>Ahí está el segundo lector. Así sabe el coche que quien conduce eres tú.</p></div>
+          <div class="say left low" data-a=".2" data-b=".265"><h2>Ya sabe quién eres.</h2><p class="duo"><span>La pantalla te recibe con el nombre que elegiste, y el asiento y los espejos vuelven a tu posición.</span><span>Para apagarlo basta con salir y cerrar.</span></p></div>
+          <div class="say left low" data-a=".29" data-b=".35"><h2>Pisa el freno.</h2><p>El coche ya está listo. No oyes nada porque el motor solo gira cuando te mueves.</p></div>
+          <div class="say left low" data-a=".378" data-b=".435"><h2>Baja la palanca.</h2><p>Un toque hacia abajo y entra la D. Levanta el pie y sales de la plaza.</p></div>
+          <div class="say left low" data-a=".6" data-b=".765"><h2 id="phrase"></h2><p class="duo"><span>Todo está en una pantalla: la velocidad, el mapa y hasta la guantera.</span><span>El techo es de cristal de punta a punta y filtra casi todo el ultravioleta.</span></p><div class="places seg glass" id="places" role="group" aria-label="Qué hay fuera"></div></div>
+          <div class="say left low" data-a=".825" data-b=".96"><h2>Pídeselo a Grok.</h2><p class="duo"><span>Pulsa el botón de voz y háblale con tus palabras. Busca la ruta, ajusta el clima o resuelve una duda.</span><span>Tú sigues mirando la carretera.</span></p><p id="sub" lang="es" aria-live="polite"></p><div class="seg glass" id="asks" role="group" aria-label="Pregunta a Grok"></div></div>
+        </div>
+      </section>
+
+      <section id="camaras">
+        <div class="pin">
+          <div id="feed" class="glass" aria-hidden="true"></div>
+          <div class="say left low" data-a=".17" data-b=".88"><h2>Ocho cámaras ven los 360 grados.</h2><p class="far">Hasta <b id="vMax"></b></p><p id="vSay" aria-live="polite"></p><div class="seg glass" id="views" role="group" aria-label="Cámara"></div></div>
+        </div>
+      </section>
+
+      <section id="acelera">
+        <div class="pin">
+          <div class="speed" data-a=".1" data-b=".72" aria-hidden="true"><span id="kmh">0</span><small>km/h<em id="trip">0 m</em></small></div>
+          <div class="say wide low drive" data-a=".1" data-b=".72">
+            <p class="duo"><span>De 0 a 100 en 5,6 segundos, y sin una sola marcha que cambiar.</span><span>Suelta y mira cómo frena solo: esa energía vuelve a la batería.</span></p>
+            <button id="go" class="cta glass" type="button"><span>Acelera</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8l1.5 18h-11zM9.6 8h4.8M9.2 12h5.6M8.8 16h6.4" /></svg></button>
+          </div>
+        </div>
+      </section>
+
+      <section id="galeria" aria-label="Galería">
+        <div class="wall"><div id="strip"><h2>Míralo sin prisa.</h2><figure style="--h:56vh"><button type="button" data-t="Model 3, emblema del capó"><img src="/model-3/foto/g-frente.webp" alt="Model 3, emblema del capó" loading="lazy" decoding="async" /></button><figcaption>Model 3, emblema del capó</figcaption></figure><figure style="--h:54vh"><button type="button" data-t="Enchufado, junto al piloto izquierdo"><img src="/model-3/foto/g-carga.webp" alt="Conectado, junto al piloto izquierdo" loading="lazy" decoding="async" /></button><figcaption>Conectado, junto al piloto izquierdo</figcaption></figure><figure style="--h:50vh"><button type="button" data-t="Bosque, antes del sol"><img src="/model-3/foto/bosque-m.webp" alt="Bosque, antes del sol" loading="lazy" decoding="async" /></button><figcaption>Bosque, antes del sol</figcaption></figure><figure style="--h:60vh"><button type="button" data-t="Tapa Aero de 18 pulgadas"><img src="/model-3/foto/g-rueda.webp" alt="Tapa Aero de 18 pulgadas" loading="lazy" decoding="async" /></button><figcaption>Tapa Aero de 18 pulgadas</figcaption></figure><figure style="--h:56vh"><button type="button" data-t="Volante, dos ruedas y nada más"><img src="/model-3/foto/g-volante.webp" alt="Volante, dos ruedas y nada más" loading="lazy" decoding="async" /></button><figcaption>Volante, dos ruedas y nada más</figcaption></figure><figure style="--h:50vh"><button type="button" data-t="Costa, a primera hora"><img src="/model-3/foto/costa-m.webp" alt="Costa, a primera hora" loading="lazy" decoding="async" /></button><figcaption>Costa, a primera hora</figcaption></figure><figure style="--h:58vh"><button type="button" data-t="El interior"><img src="/model-3/foto/g-cabina.webp" alt="El interior" loading="lazy" decoding="async" /></button><figcaption>El interior</figcaption></figure><figure style="--h:58vh"><button type="button" data-t="Supercharger, en plena carga"><img src="/model-3/foto/g-poste.webp" alt="Supercharger, en plena carga" loading="lazy" decoding="async" /></button><figcaption>Supercharger, en plena carga</figcaption></figure><figure style="--h:48vh"><button type="button" data-t="Desierto, al caer la tarde"><img src="/model-3/foto/desierto-m.webp" alt="Desierto, al caer la tarde" loading="lazy" decoding="async" /></button><figcaption>Desierto, al caer la tarde</figcaption></figure><figure style="--h:58vh"><button type="button" data-t="Model 3, zaga"><img src="/model-3/foto/g-trasera.webp" alt="Model 3, zaga" loading="lazy" decoding="async" /></button><figcaption>Model 3, zaga</figcaption></figure><figure style="--h:46vh"><button type="button" data-t="Ciudad, con lluvia"><img src="/model-3/foto/lluvia-m.webp" alt="Ciudad, con lluvia" loading="lazy" decoding="async" /></button><figcaption>Ciudad, con lluvia</figcaption></figure></div></div>
+      </section>
+
+      <section id="fin">
+        <div class="pin">
+          <div class="end" data-a=".34" data-b="9">
+            <h2><b id="mineCar">MODEL 3</b>, listo para salir.</h2>
+            <div class="acts"><button id="again" class="cta calm glass" type="button"><span>Volver arriba</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M5.500 11 12 4.500 18.500 11" /></svg></button><button id="save" class="cta glass" type="button"><span>Guardar mi coche</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M6.5 10 12 15.5 17.5 10M4 20.5h16" /></svg></button></div>
+            <p class="last">Se abre con una tarjeta, arranca al pisar el freno y se llena mientras tomas un café.</p>
+            <p class="fine">Proyecto independiente, sin relación con Tesla, Inc.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+    <dialog id="big" aria-label="Imagen ampliada"><img alt="" /><p></p></dialog>
+    <script type="module" src="/src/model-3/main.ts"></script>
   </body>
 </html>
