@@ -206,7 +206,7 @@ export function Counter({
     const st = ScrollTrigger.create({
       trigger: sec,
       start: "top 85%",
-      end: "top top", // full value by the time the chapter fills the screen
+      end: "top 15%", // full value by the time the chapter fills the screen
       scrub: 0.8,
       onUpdate: (self) => fmt(self.progress * to),
     });
