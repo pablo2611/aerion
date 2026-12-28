@@ -428,7 +428,8 @@ async function boot() {
     const keep = { ...S }, tk = S.tk, fr = frame, real = renderer.render, t0 = performance.now(); snd.hold = true; dry = compile;
     if (compile) renderer.render = ((a: THREE.Scene, c: THREE.Camera) => { renderer.compile(a, c); }) as typeof renderer.render;
     try { S.place = p; S.r = r; S.dist = dist; frame = n; S.tk = r === 2.5 ? { luz: 1, inter: 1, capo: 1, mal: 1, puertas: 1 } : { ...tk }; if (r === 6.5) S.kind = "garaje"; frameAt(0.001, time); } catch (e) { console.error(e); }
-    renderer.render = real; Object.assign(S, keep); S.tk = tk; frame = fr; dry = false; envOf = "~"; curMode = ""; snd.hold = false; if (import.meta.env.DEV) spent.push([compile ? "c" : "d", r + "/" + dist, n, Math.round(performance.now() - t0), renderer.info.programs!.length].join(" "));
+    // lo que la escena deja puesto en la página (las bandas de cine, la charla) se retira antes de volver
+    renderer.render = real; reel(0, 0); converse(0, 0); Object.assign(S, keep); S.tk = tk; frame = fr; dry = false; envOf = "~"; curMode = ""; snd.hold = false; if (import.meta.env.DEV) spent.push([compile ? "c" : "d", r + "/" + dist, n, Math.round(performance.now() - t0), renderer.info.programs!.length].join(" "));
   }
   /** pide todos los sombreados; la gráfica los compila a la vez mientras sigue la firma */
   async function compileAll(stops: Stop[], on: () => void = () => 0) { for (const q of stops) { visit(q, 0, true); on(); await nap(); } }
