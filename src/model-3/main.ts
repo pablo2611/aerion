@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import "./net";
 import { Sound, type Line, type Loop } from "./sound";
 import { Car, PAINTS } from "./car";
 import { Field, type Mode } from "./field";
@@ -59,6 +60,8 @@ async function boot() {
   // navegadores sin rectángulos redondeados en el lienzo
   if (!CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect = function (x: number, y: number, w: number, h: number, r?: unknown) { const q = Math.min(Number(r) || 0, Math.abs(w) / 2, Math.abs(h) / 2); this.moveTo(x + q, y); this.arcTo(x + w, y, x + w, y + h, q); this.arcTo(x + w, y + h, x, y + h, q); this.arcTo(x, y + h, x, y, q); this.arcTo(x, y, x + w, y, q); this.closePath(); };
   try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" }); } catch { return fallback(); }
+  // leer el registro de cada sombreado obliga a esperar a la gráfica: solo con ?depura
+  renderer.debug.checkShaderErrors = location.search.includes("depura");
   const pen = () => { shown += (want - shown) * 0.09; if (want - shown < 0.004) shown = want; drawSignature(sign, shown, "#f1f1ee"); if (!(ready && shown >= 1)) requestAnimationFrame(pen); }; pen();
   const tier = pickTier(renderer); document.documentElement.dataset.perfil = tier.name;
   // si el sistema retira la gráfica (suspensión, cambio de pantalla), la página vuelve al mismo punto en cuanto regresa
@@ -82,23 +85,28 @@ async function boot() {
   // focos con el borde difuso, para que el reflejo no corte la pintura
   const feather = (() => { const n = 64, c = document.createElement("canvas"); c.width = c.height = n; const g = c.getContext("2d")!, d = g.createImageData(n, n), e = (i: number) => ss(Math.min(i + 0.5, n - i - 0.5) / n, 0, 0.38); for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) d.data.set([255, 255, 255, 255 * e(x) * e(y)], (y * n + x) * 4); g.putImageData(d, 0, 0); return new THREE.CanvasTexture(c); })();
   const boxes = ([[0, 13, 0, 16, 5, 5], [-15, 6, 12, 9, 7, 3], [15, 7, -11, 9, 6, 3], [0, 3.5, 18, 26, 1.1, 4]] as const).map(([x, y, z, w, h, k]) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w * 1.35, h * 1.35), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, map: feather, transparent: true, depthWrite: false })); m.position.set(x, y, z); m.lookAt(0, 0, 0); m.userData.k = k; es.add(m); return m; });
-  const grey = new THREE.Color(), envC = new THREE.Color(-1, -1, -1); let envT: THREE.WebGLRenderTarget | undefined;
+  const grey = new THREE.Color(), envC = new THREE.Color(-1, -1, -1); let envT: THREE.WebGLRenderTarget | undefined, dry = false;
+  /** los reflejos de cada lugar se calculan una vez y se guardan */
+  const envs: Record<string, THREE.WebGLRenderTarget> = {}, swapEnv = (t: THREE.WebGLRenderTarget) => { if (envT && !Object.values(envs).includes(envT)) envT.dispose(); envT = t; scene.environment = t.texture; };
   const env = (c: THREE.Color, dark: number) => {
     if (Math.abs(envC.r - c.r) + Math.abs(envC.g - c.g) + Math.abs(envC.b - c.b) < 1.2 / tier.env) return; envC.copy(c);
     (dome.material as THREE.MeshBasicMaterial).color.copy(c).lerp(grey.setScalar(0.5 * (1 - dark)), 0.82 * (1 - dark)).multiplyScalar(0.8); boxes.forEach((b) => (b.material as THREE.MeshBasicMaterial).color.setScalar(b.userData.k * (1 - 0.35 * dark)));
-    const o = envT; envT = pm.fromScene(es, 0.015, 0.1, 60); scene.environment = envT.texture; o?.dispose();
+    swapEnv(pm.fromScene(es, 0.015, 0.1, 60));
   };
 
   // ---------- carga ----------
-  const car = new Car(), step = [0, 0, 0], prog = () => (want = Math.min(0.97, step[0] * 0.8 + step[1] * 0.1 + step[2] * 0.1));
+  const car = new Car(), step = [0, 0, 0, 0, 0], PART = [0.34, 0.04, 0.17, 0.2, 0.25], prog = () => (want = Math.max(want, Math.min(0.985, step.reduce((a, x, i) => a + Math.min(1, x) * PART[i], 0))));
+  // todo se pide a la vez: el coche, la estación, la ciudad y el tráfico
+  const site = new Site(), world = new World(tier), traffic = new Traffic(tier), safe = (p: Promise<unknown>, i: number, k: number) => p.catch((e) => console.error(e)).then(() => { step[i] += k; prog(); });
+  const rest = Promise.all([safe(site.load(), 2, 0.5), safe(world.load(PLACES[0].id), 2, 0.5), safe(traffic.load(() => { step[3] += 1 / 11; prog(); }), 3, 0)]);
   const film = new Film(pm);
   const week = new Week(); scene.add(week.root);
   try {
     await Promise.all([film.load(), car.load(tier, (p) => { step[0] = p; prog(); }), Promise.all([document.fonts.load('900 100px "Anybody"', "MODEL 3"), document.fonts.load('500 16px "Instrument Sans"')]).catch(() => 0).then(() => { step[1] = 1; prog(); })]);
   } catch (e) { console.error(e); return fallback(); }
-  scene.add(car.root); car.root.add(under);
+  performance.mark("coche"); scene.add(car.root); car.root.add(under);
   const field = new Field(tier); scene.add(field.mesh); const land = new Field(tier); land.mode = "land"; land.amp = 0; land.mesh.castShadow = false; land.mesh.visible = false; scene.add(land.mesh);
-  const site = new Site(); scene.add(site.root); const soft = new THREE.Mesh(new THREE.PlaneGeometry(16, 3.2), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.5, 1.45, 1.38), fog: false, side: THREE.DoubleSide })); soft.position.set(-2, 3.6, 9); soft.lookAt(0, 0.8, 0); soft.visible = false; scene.add(soft); const world = new World(tier); scene.add(world.root); world.rain.layers.set(0);
+  scene.add(site.root); const soft = new THREE.Mesh(new THREE.PlaneGeometry(16, 3.2), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.5, 1.45, 1.38), fog: false, side: THREE.DoubleSide })); soft.position.set(-2, 3.6, 9); soft.lookAt(0, 0.8, 0); soft.visible = false; scene.add(soft); scene.add(world.root); world.rain.layers.set(0);
 
   // ---------- camara ----------
   // u, posicion, objetivo, lente, desplazamiento en pantalla; k = cuanto se aleja en vertical
@@ -158,7 +166,7 @@ async function boot() {
   ]), path([
     [0, [0.72, 1.1, 0.03], [-0.7, 0.86, 0.02], 66, 0, 0.09], [0.05, [0.66, 1.5, 0.05], [-0.7, 0.85, 0], 62, 0, 0.08], [0.12, [3.4, 5.6, 1], [-1.4, 0.5, 0], 50, 0, 0.04], [0.2, [12, 9.2, 1.4], [-6, 0.2, 0], 40, 0, 0.04], [0.88, [4, 11, 6], [-0.6, 0, 0], 42, 0, 0.04], [1, [-6, 7.6, 7.2], [-0.3, 0.5, 0], 44, 0, 0.02],
   ])];
-  const cams = new Cams(tier.name === "baja" ? 384 : 640); scene.add(cams.root); const traffic = new Traffic(tier), tags = new Tags($<HTMLCanvasElement>("tags")); scene.add(traffic.root, traffic.posts); cams.every = tier.name === "baja" ? 4 : 2; const mirrors = new Mirrors(tier, car.mirrors), vP = new THREE.Vector3(), vT = new THREE.Vector3(); let vF = 40, vOn = false;
+  const cams = new Cams(tier.name === "baja" ? 384 : 640); scene.add(cams.root); const tags = new Tags($<HTMLCanvasElement>("tags")); scene.add(traffic.root, traffic.posts); cams.every = tier.name === "baja" ? 4 : 2; const mirrors = new Mirrors(tier, car.mirrors), vP = new THREE.Vector3(), vT = new THREE.Vector3(); let vF = 40, vOn = false;
   const paths = [path(wide), path(tall)]; let portrait = false, W = 1, H = 1, vh = 1;
 
   let dark = false; const logo = () => drawSignature($("logo"), 1, dark ? "#f1f1ee" : "#131518");
@@ -187,8 +195,14 @@ async function boot() {
   inp.addEventListener("input", () => { setWord(inp.value); snd.play("tecla", { r: 0.92 + Math.random() * 0.2, gap: 0.03 }); }); inp.addEventListener("focus", () => inp.select()); $("ask").addEventListener("submit", (e) => { e.preventDefault(); inp.blur(); });
   picks.addEventListener("click", (e) => { const b = (e.target as HTMLElement).closest("button"); if (b) { inp.value = b.dataset.w!; setWord(inp.value); snd.play("toque"); } });
   $("paints").addEventListener("click", (e) => { const b = (e.target as HTMLElement).closest("button"); if (b) { const p = PAINTS[+b.dataset.i!]; car.setPaint(+b.dataset.i!); press($("paints"), b); snd.play("pintura", { gap: 0.2 }); LIME.set(p.bg); ACC.set(p.acc); document.documentElement.style.setProperty("--acc", p.acc); document.documentElement.style.setProperty("--pearl", p.bg); } });
-  const setPlace = (i: number) => { S.place = i; $("phrase").textContent = PLACES[i].say; void world.load(PLACES[i].id); }; setPlace(0);
-  $("places").addEventListener("click", (e) => { const b = (e.target as HTMLElement).closest("button"); if (b) { setPlace(+b.dataset.i!); press($("places"), b); snd.play("aire", { g: 0.7 }); } });
+  const setPlace = (i: number) => { S.place = i; $("phrase").textContent = PLACES[i].say; }; setPlace(0);
+  /** un paisaje nuevo se trae y se prepara con el anterior aún a la vista; solo se cambia cuando está listo */
+  let going = 0; const goPlace = async (i: number) => {
+    const n = ++going; if (world.built[PLACES[i].id]) return setPlace(i); const box = $("places"); box.setAttribute("aria-busy", "true");
+    await world.fetchAhead(PLACES[i].id); if (n !== going) return; document.body.classList.add("cut"); await new Promise((ok) => setTimeout(ok, 230));
+    await world.load(PLACES[i].id); await compileAll([[8.62, i], [8.62, i, 60]]); await compiled(); await drawAll([[8.62, i, 60]]); if (n === going) { if (world.built[PLACES[i].id]) setPlace(i); else press(box, box.children[S.place]); box.removeAttribute("aria-busy"); } last = performance.now(); requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.remove("cut")));
+  };
+  $("places").addEventListener("click", (e) => { const b = (e.target as HTMLElement).closest("button"); if (b) { void goPlace(+b.dataset.i!); press($("places"), b); snd.play("aire", { g: 0.7 }); } });
   let weekly = weekPlan(45, WLTP); const km = $<HTMLInputElement>("km"), setKm = () => { S.days = +km.value; const d = Math.floor(WLTP / S.days); weekly = weekPlan(S.days, WLTP); const nights = weekly.filter((q) => q.plug).length; $("nights").textContent = nights ? `Esta semana lo enchufas ${nights === 1 ? "una noche" : `${nights} noches`}. El frío y la autopista acortan la cuenta.` : "Pasas la semana entera sin enchufarlo. El frío y la autopista acortan la cuenta."; $("kmv").textContent = `${S.days} km`; $("every").textContent = `Enchúfalo cada ${d} días.`; km.style.setProperty("--p", `${((S.days - 10) / 205) * 100}%`); }; km.addEventListener("input", () => { setKm(); snd.play("tecla", { g: 0.7, r: 0.75 + S.days / 260, gap: 0.045 }); }); setKm();
   const setSt = (i: number) => { S.st = i; const q = STATIONS[i]; $("stName").textContent = q.name; $("stAt").textContent = `${q.at}, ${q.city}`; $("stNum").textContent = `${q.n} puestos`; $<HTMLAnchorElement>("stUrl").href = q.url; site.label(q.name); curve(); };
   // la curva de carga: cuanto más llena, más despacio entra
@@ -286,7 +300,7 @@ async function boot() {
     // color de cada escena
     const lk = LOOK[pl.id]; bg.copy(LIME).lerp(INK, u > 6.98 ? 0 : lo); if (u > 6.98) bg.copy(LIME);
     if (out) { bg.lerp(fogC.set(lk.fog), K); fog.near = lk.near; fog.far = 5 + lk.far; world.skyDim(1); } else { const f = ss(u, 1.12, 1.4) * (1 - ss(u, 1.86, 1.99)); fog.near = 60 - 46 * f; fog.far = 140 - 98 * f; fog.color.copy(bg); }
-    const roofed = !!here && gone < 4.2, sited = q0 > 0.3 && (!out || roofed), envId = sited ? here : out ? pl.id : ""; if (envId !== envOf) { envOf = envId; envC.setRGB(-9, 0, 0); if (envId) { const vis = [car.root.visible, field.mesh.visible, shade.visible], f = [fog.near, fog.far]; car.root.visible = field.mesh.visible = shade.visible = false; world.rain.visible = false; const cv = cams.root.visible, tv = traffic.root.visible, pv = traffic.posts.visible; cams.root.visible = traffic.root.visible = traffic.posts.visible = false; const cr = car.charge.root.visible; if (!sited) { fog.color.set(lk.fog); } else { site.show(here, 1, out ? gone : -1); car.charge.root.visible = false; soft.visible = true; } const o = envT; envT = pm.fromScene(scene, 0.01, 0.1, 2500, { position: new THREE.Vector3(0, 1, 0) }); scene.environment = envT.texture; o?.dispose(); [car.root.visible, field.mesh.visible, shade.visible] = vis; [fog.near, fog.far] = f; cams.root.visible = cv; traffic.root.visible = tv; traffic.posts.visible = pv; world.rain.visible = pl.id === "ciudad"; if (sited) { site.show(here, q0, out ? gone : -1); car.charge.root.visible = cr; soft.visible = false; } } }
+    const roofed = !!here && gone < 4.2, sited = q0 > 0.3 && (!out || roofed), envId = sited ? here : out ? pl.id : ""; if (envId !== envOf) { envOf = envId; envC.setRGB(-9, 0, 0); if (envId && envs[envId]) swapEnv(envs[envId]); else if (envId) { const vis = [car.root.visible, field.mesh.visible, shade.visible], f = [fog.near, fog.far]; car.root.visible = field.mesh.visible = shade.visible = false; world.rain.visible = false; const cv = cams.root.visible, tv = traffic.root.visible, pv = traffic.posts.visible; cams.root.visible = traffic.root.visible = traffic.posts.visible = false; const cr = car.charge.root.visible; if (!sited) { fog.color.set(lk.fog); } else { site.show(here, 1, out ? gone : -1); car.charge.root.visible = false; soft.visible = true; } swapEnv(pm.fromScene(scene, 0.01, 0.1, 2500, { position: new THREE.Vector3(0, 1, 0) })); if (!dry && (sited ? site.at[here as SiteId] : world.built[pl.id])) envs[envId] = envT!; [car.root.visible, field.mesh.visible, shade.visible] = vis; [fog.near, fog.far] = f; cams.root.visible = cv; traffic.root.visible = tv; traffic.posts.visible = pv; world.rain.visible = pl.id === "ciudad"; if (sited) { site.show(here, q0, out ? gone : -1); car.charge.root.visible = cr; soft.visible = false; } } }
     if (!envId) env(d > 0 && u < 6.98 ? INK : bg, d > 0 && u < 6.98 ? 1 : night);
     document.body.dataset.lugar = out && !cruise ? pl.id : ""; const isDark = (u > 2.98 && u < 6.98) || lo > 0.5 && u < 6.98; tone(isDark && !inGal, (out || (r > 7 && r < 9)) && !inGal, inside);
     (pool.material as THREE.MeshBasicMaterial).opacity = night * (1 - q0); pool.visible = night * (1 - q0) > 0.01 && !out; const mixK = (a: number, b: number) => a + (b - a) * K; (shade.material as THREE.ShadowMaterial).opacity = mixK(0.46 - 0.1 * night + ((here ? sl.shade : 0.36) - 0.36) * q0, pl.id === "ciudad" ? 0.2 : 0.55);
@@ -405,22 +419,22 @@ async function boot() {
   }
 
   let cut = 0, time = 0, still = 0, way = 0, lastY = scrollY, tick = -1; const put = (id: string, v: string) => { const e = $(id); if (e.textContent !== v) e.textContent = v; }; const hud = $("kmh");
-  let ready2 = false, odd = false, spare = 0, warming = false;
-  /** Prepara en ratos libres lo que aún no se ha visto: compila los sombreados de cada escena con su luz y su destino reales, y sube las texturas de una en una. Así ninguna escena se atasca al estrenarse. */
-  const spent: number[] = [];
-  async function warm(places: number[]) {
-    const rest = () => new Promise<void>((ok) => { const w = window as { requestIdleCallback?: (f: () => void, o: { timeout: number }) => void }; if (w.requestIdleCallback) w.requestIdleCallback(() => ok(), { timeout: 400 }); else setTimeout(ok, 40); });
-    const busy = () => Math.abs(U() - S.r) > 0.004 || (S.r > 7.9 && S.r < 10.98) || S.held || S.drag || Object.values(S.tog).some(Boolean) || cut > 0 || document.hidden;
-    const calmly = async () => { for (let i = 0; i < 400 && busy(); i++) await new Promise((ok) => setTimeout(ok, 60)); await rest(); };
-    const real = renderer.render;
-    for (const [i, p] of places.entries()) if (p >= 0) for (const at of i ? [8.62] : [2.5, 6.05, 7.22, 8.05, 8.14, 8.3, 8.5, 8.62, 9.35, 10.4]) for (let n = 0; n < 4; n++) {
-      if (S.r > 10.98 && i) return; await calmly(); if (S.r > 7.9 && S.r < 10.98) continue; const t0 = performance.now(), keep = { ...S }, fr = frame, was = S.place, late: Promise<unknown>[] = []; warming = true; snd.hold = true;
-      try { renderer.render = ((s: THREE.Scene, c: THREE.Camera) => { late.push(renderer.compileAsync(s, c)); }) as typeof renderer.render; S.place = p; S.r = at; frame = n * 6; frameAt(0.001, time); } catch (e) { console.error(e); }
-      renderer.render = real; Object.assign(S, keep); S.place = was; frame = fr; envOf = "~"; curMode = ""; frameAt(0.001, time); snd.hold = false; warming = false; last = performance.now(); if (import.meta.env.DEV) spent.push(last - t0); if (n === 0 || n === 3) await Promise.all(late);
-    }
-    const seen = new Set<THREE.Texture>(); for (const g of [world, site, traffic] as unknown as Record<string, unknown>[]) for (const v of Object.values(g)) if ((v as THREE.Object3D)?.isObject3D) (v as THREE.Object3D).traverse((o) => { const m = (o as THREE.Mesh).material; if (m) for (const q of ([] as THREE.Material[]).concat(m)) { for (const t of Object.values(q)) if ((t as THREE.Texture)?.isTexture) seen.add(t as THREE.Texture); for (const w of Object.values((q as THREE.ShaderMaterial).uniforms ?? {})) if ((w?.value as THREE.Texture)?.isTexture && !(w.value as { isRenderTargetTexture?: boolean }).isRenderTargetTexture) seen.add(w.value as THREE.Texture); } });
-    for (const t of seen) if (t.image) { await calmly(); renderer.initTexture(t); }
+  let odd = false, spare = 0; const nap = (ms = 0) => new Promise<void>((ok) => setTimeout(ok, ms));
+  /** Deja lista cada escena con su luz y su destino reales: primero compila los sombreados a la vez y después dibuja, que es lo que sube texturas y mallas. Así nada se atasca al estrenarse. */
+  const spent: string[] = [];
+  /** r, paisaje, metros ya recorridos y fotogramas que hacen falta para pasar por todas las pasadas */
+  type Stop = [r: number, place: number, dist?: number, frames?: number];
+  function visit([r, p, dist = 0]: Stop, n: number, compile: boolean) {
+    const keep = { ...S }, tk = S.tk, fr = frame, real = renderer.render, t0 = performance.now(); snd.hold = true; dry = compile;
+    if (compile) renderer.render = ((a: THREE.Scene, c: THREE.Camera) => { renderer.compile(a, c); }) as typeof renderer.render;
+    try { S.place = p; S.r = r; S.dist = dist; frame = n; S.tk = r === 2.5 ? { luz: 1, inter: 1, capo: 1, mal: 1, puertas: 1 } : { ...tk }; if (r === 6.5) S.kind = "garaje"; frameAt(0.001, time); } catch (e) { console.error(e); }
+    renderer.render = real; Object.assign(S, keep); S.tk = tk; frame = fr; dry = false; envOf = "~"; curMode = ""; snd.hold = false; if (import.meta.env.DEV) spent.push([compile ? "c" : "d", r + "/" + dist, n, Math.round(performance.now() - t0), renderer.info.programs!.length].join(" "));
   }
+  /** pide todos los sombreados; la gráfica los compila a la vez mientras sigue la firma */
+  async function compileAll(stops: Stop[], on: () => void = () => 0) { for (const q of stops) { visit(q, 0, true); on(); await nap(); } }
+  const compiled = async () => { const ps = renderer.info.programs as unknown as { isReady(): boolean }[]; for (let i = 0; i < 1000 && !ps.every((q) => q.isReady()); i++) await nap(20); };
+  /** dibujar es lo que sube texturas y mallas: así nada se atasca al estrenarse */
+  async function drawAll(stops: Stop[], on: () => void = () => 0) { for (const q of stops) for (let n = 0, m = q[3] ?? 2; n < m; n++) { visit(q, n, false); on(); await nap(); } }
   function loop(now: number) {
     requestAnimationFrame(loop); const ms = now - last; last = now; const dt = Math.min(0.2, ms / 1000), tgt = U(); time += dt; frame++;
     inGal = scrollY > gTop - 60 && scrollY < gTop + gH; covered = scrollY > gTop + 2 && scrollY < gTop + gH - vh - 2; if (covered || cut === 2) { S.r = tgt; if (cut === 2) { cut = 0; snd.hush(420); setTimeout(() => document.body.classList.remove("cut"), 60); } } else if (!cut && Math.abs(tgt - S.r) > 1.3) { cut = 1; document.body.classList.add("cut"); setTimeout(() => (cut = 2), 230); } if (scrollY > gTop - vh && scrollY < gTop + gH) { const p = cl((scrollY - gTop) / Math.max(1, gH - vh)); strip.style.transform = `translate3d(${-p * Math.max(0, strip.scrollWidth - W)}px,0,0)`; }
@@ -435,7 +449,7 @@ async function boot() {
       if (r > 6.4 && r < 7) { const post = S.src < 2 ? HOME[S.src].kw : STATIONS[S.st].kw, on = S.c > 0.49 && S.pct < 79.9; put("pct", String(Math.round(S.pct))); const got = Math.round(((S.pct - P0) / 100) * WLTP), kw = power(S.pct, post), per = ((kw * (S.src < 2 ? 0.9 : 1)) / CAP / 60) * WLTP; put("tale", tale(S.src, S.pct, got, span(minutes(S.pct, post)), per)); const x = ((S.pct - P0) / 66) * 300; $("cvDot").setAttribute("transform", `translate(${x.toFixed(1)} ${cy(S.pct, post)})`); $("cvClip").setAttribute("width", x.toFixed(1)); void on; } }
     // en reposo total no se gasta bateria
     const alive = tgt !== S.r || (r > 4 && r < 5) || (r > 6 && r < 10) || Math.max(...Object.values(S.tk)) > 0 || S.drag || Math.abs(S.yawV) > 1e-4 || field.energy > 0.002 || week.busy || u < 1.98 || (u > 6 && u < 7) || S.kmh > 0; still = alive ? 0 : still + 1; if (still > 90 && frame % 6) return;
-    if (lost || document.hidden || warming) return; if (gov.half && (odd = !odd)) { spare += dt; return; } if (covered) { tone(false, false, false); return; } gov.tick(ms + spare * 1000 * (gov.half ? 1 : 0)); frameAt(Math.min(0.2, dt + spare), time); spare = 0;
+    if (lost || document.hidden) return; if (gov.half && (odd = !odd)) { spare += dt; return; } if (covered) { tone(false, false, false); return; } gov.tick(ms + spare * 1000 * (gov.half ? 1 : 0)); frameAt(Math.min(0.2, dt + spare), time); spare = 0;
   }
 
   function poster() {
@@ -451,12 +465,27 @@ async function boot() {
 
   // ---------- comprobacion previa: se compila y se dibuja todo antes de abrir ----------
   renderer.localClippingEnabled = true; const refit = glass(); size(); refit(); setWord("MODEL 3"); env(LIME, 0);
-  car.root.visible = true; field.update(0.016, 0); await renderer.compileAsync(scene, cam);
-  for (const r of [0, 0.5, 1.7, 3.3, 3.7, 4.1, 4.5, 5.5, 6.35, 7.25, 8.3, 8.7, 9.5, 10.5, 11.5]) { S.r = r; frameAt(0.016, 0); await new Promise((r) => setTimeout(r, 0)); step[2] += 1 / 15; prog(); }
-  S.r = U(); curMode = ""; for (let i = 0; i < 40; i++) field.update(0.03, i * 0.03);
-  want = 1; ready = true; const t0 = performance.now(); await new Promise<void>((r) => { const w = () => (shown >= 1 || performance.now() - t0 > 2500 ? r() : setTimeout(w, 50)); w(); });
-  document.body.classList.remove("loading"); size(); S.r = U(); last = performance.now(); requestAnimationFrame(loop); setTimeout(() => $("load").classList.add("off"), 260); void (async () => { await site.load().catch((e) => console.error(e)); await world.load(PLACES[S.place].id); S.r = U(); await traffic.load().then(() => viz.load(traffic)).then(() => renderer.compileAsync(traffic.root, cam, scene)).catch((e) => console.error(e)); await warm([S.place]); for (const q of PLACES) await world.load(q.id); await warm([-1, ...PLACES.keys()].filter((n) => n < 0 || n !== S.place)); ready2 = true; })();
-  if (import.meta.env.DEV) Object.assign(window, { __c: { spent, get warm() { return ready2; }, viz, land, traffic, mirrors, site, S, field, car, snd, gov, world, tier, renderer, frameAt, U, cams, cam } });
+  car.root.visible = true; field.update(0.016, 0);
+  const EARLY: Stop[] = [0, 0.5, 1.7, 2.5, 3.3, 3.7, 4.1, 4.5].map((r) => [r, 0]), LATE: Stop[] = [[6.05, 0], [6.35, 0], [6.5, 0], [8.14, 0], [8.5, 0], [8.62, 0], [8.92, 0, 5], [9.35, 0, 60]];
+  const DRAW: Stop[] = [[0, 0], [0.5, 0], [1.7, 0], [2.29, 0], [2.5, 0, 0, 4], [3.3, 0], [3.7, 0], [4.1, 0], [4.5, 0], [5.5, 0], [6.05, 0], [6.35, 0], [6.5, 0], [7.22, 0], [8.14, 0, 0, 4], [8.3, 0], [8.5, 0], [8.62, 0, 0, 3], [8.92, 0, 5], [9.16, 0, 7], [9.35, 0, 60, 4], [10.4, 0, 90], [11.5, 0]];
+  const all = EARLY.length + LATE.length + DRAW.reduce((a, q) => a + (q[3] ?? 2), 0), did = () => { step[4] += 1 / all; prog(); };
+  // lo del coche se prepara mientras acaba de llegar lo demás
+  await compileAll(EARLY, did); await compiled(); await drawAll(DRAW.filter((q) => q[0] < 5), did); await rest; performance.mark("descarga"); await viz.load(traffic).catch((e) => console.error(e));
+  await compileAll(LATE, did); performance.mark("visto"); await compiled(); performance.mark("compilado"); await drawAll(DRAW.filter((q) => q[0] > 5), did);
+  performance.mark("dibujado"); 
+  // la escena más pesada, cronometrada de verdad, decide la calidad antes de abrir
+  { const gl = renderer.getContext(), px = new Uint8Array(4), keep = { ...S }, tk = { ...S.tk }, wait = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); snd.hold = true; let ms = 1e3; const at = () => { S.r = 8.62; S.dist = 60; frame++; frameAt(0.016, time); };
+    for (let i = 0; i < 3; i++) at(); for (let n = 0; n < 3; n++) { wait(); const t = performance.now(); for (let i = 0; i < 4; i++) at(); wait(); ms = Math.min(ms, (performance.now() - t) / 4); await nap(); } Object.assign(S, keep); S.tk = tk; snd.hold = false; gov.begin(ms); document.documentElement.dataset.ms = ms.toFixed(1); }
+  size(); S.r = U(); envOf = "~"; curMode = ""; for (let i = 0; i < 40; i++) field.update(0.03, i * 0.03);
+  // y la firma no se cierra hasta que varios fotogramas seguidos salen a su hora
+  for (let i = 0, ok = 0, l = performance.now(); i < 90 && ok < 8; i++) { if (document.hidden) await nap(200); else await new Promise((f) => requestAnimationFrame(f)); frameAt(0.001, 0); const n = performance.now(); ok = n - l < 45 ? ok + 1 : 0; l = n; }
+  performance.mark("estable"); want = 1; ready = true; const t0 = performance.now(); await new Promise<void>((r) => { const w = () => (shown >= 1 || performance.now() - t0 > 3000 ? r() : setTimeout(w, 50)); w(); });
+  document.body.classList.remove("loading"); size(); S.r = U(); last = performance.now(); requestAnimationFrame(loop);
+  // el telón sube cuando la página ya colocada lleva unos fotogramas en marcha
+  { let n = 0; const up = () => (++n > 5 ? $("load").classList.add("off") : requestAnimationFrame(up)); requestAnimationFrame(up); setTimeout(() => $("load").classList.add("off"), 1500); }
+  // los otros paisajes solo se descargan, sin prisa y sin tocar la gráfica
+  setTimeout(() => void (async () => { for (const q of PLACES) await world.fetchAhead(q.id); })(), 6000);
+  if (import.meta.env.DEV) Object.assign(window, { __c: { warm: true, spent, viz, land, traffic, mirrors, site, S, field, car, snd, gov, world, tier, renderer, frameAt, U, cams, cam } });
 }
 
 function fallback() { document.body.classList.add("nogl"); document.body.classList.remove("loading"); $("load").classList.add("off"); const io = new IntersectionObserver((e) => e.forEach((x) => x.target.querySelectorAll("[data-a],.ask").forEach((q) => q.classList.toggle("on", x.isIntersecting))), { threshold: 0.3 }); sections.forEach((s) => io.observe(s)); }

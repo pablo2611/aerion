@@ -24,6 +24,7 @@ docs/                   documentación y capturas
 | --- | --- |
 | Recorrido, cámara e interfaz | `main.ts`, `menu.ts`, `style.css` |
 | Calidad automática | `tier.ts` |
+| Descargas con reintentos | `net.ts` |
 | Coche | `car.ts`, `glass.ts`, `beams.ts`, `signals.ts`, `wipers.ts`, `plate.ts` |
 | Batería, autonomía y carga | `pack.ts`, `week.ts`, `charge.ts`, `site.ts` |
 | Pantalla y retrovisores | `screen.ts`, `viz.ts`, `mirrors.ts` |
@@ -37,7 +38,7 @@ docs/                   documentación y capturas
 
 1. **Al abrir**, `tier.ts` combina el nombre de la gráfica con una prueba corta y elige perfil. El ahorro de datos del navegador fuerza el perfil bajo.
 2. **Durante el recorrido** se mide el tiempo por fotograma. Si va lento, baja la resolución y luego espacia espejos, reflejos y sombras. En el último escalón dibuja a 30 imágenes por segundo constantes.
-3. **En segundo plano** se preparan los materiales y las texturas de las escenas que aún no se han visto.
+3. **Mientras se escribe la firma** se descarga, se compila y se dibuja una vez cada escena con la ciudad. La página se abre cuando varios fotogramas seguidos salen a tiempo. Los otros paisajes se descargan después y se preparan al elegirlos.
 
 | Perfil | Densidad máxima de píxeles | Sombras | Gotas de lluvia |
 | --- | --- | --- | --- |

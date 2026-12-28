@@ -43,6 +43,8 @@ export class Governor {
     this.q = Math.max(0, Math.min(STEP.length - 1, q)); const e = STEP[this.q], hi = Math.min(devicePixelRatio, this.t.dpr), lo = Math.min(hi, this.t.min), d = lo + (hi - lo) * e.k; this.save = e.s; this.half = !!e.h; this.w.length = 0; if (Math.abs(d - this.dpr) > 0.02) { this.dpr = d; if (!first) this.apply(d); }
     if (!first) try { localStorage.setItem(KEY, JSON.stringify({ t: this.t.name, q: this.q })); } catch { /* igual */ }
   }
+  /** arranque: con lo que tarda la escena más pesada se elige el escalón antes de abrir, y no a la vista */
+  begin(ms: number) { const q = [12, 15, 19, 25, 34, 50].findIndex((x) => ms < x); this.set(q < 0 ? STEP.length - 2 : q); }
   tick(ms: number) {
     if (ms > 160) { this.w.length = 0; return; } this.w.push(ms); if (this.w.length < 32) return;
     // la media sin los cuatro peores: un tirón suelto no cambia la calidad

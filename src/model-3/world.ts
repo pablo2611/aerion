@@ -56,6 +56,9 @@ export class World {
     m.customProgramCacheKey = () => "mundo-" + k; m.name = k; return (this.mats[k] = m);
   }
 
+  private ahead: Partial<Record<PlaceId, Promise<unknown>>> = {};
+  /** trae los archivos de un paisaje a la caché del navegador */
+  fetchAhead(id: PlaceId) { return (this.ahead[id] ??= this.built[id] ? Promise.resolve() : Promise.all([`3d/m-${id}.glb`, `mundo/cielo_${id}.webp`].map((f) => fetch(base + f, { priority: "low" }).then((r) => r.blob()))).catch(() => { delete this.ahead[id]; })); }
   load(id: PlaceId) { return (this.busy[id] ??= this.build(id).catch((e) => { console.error(e); delete this.busy[id]; })); }
   private async build(id: PlaceId) {
     const U = this.u; if (!this.leaf) { const [a, b, c, d] = await Promise.all([this.tex("hojas.webp", true, false), this.tex("d_asfalto.webp", false), this.tex("d_arena.webp", false), this.tex("d_tierra.webp", false)]); a.flipY = false; this.leaf = a; U.asf.value = b; U.are.value = c; U.tie.value = d; }

@@ -5,6 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#c9c9c6" />
     <meta name="description" content="Tesla Model 3 en 3D y en tiempo real: ponle nombre, ábrelo, mira su batería por dentro, cárgalo y condúcelo." />
+    <script>
+      // si la página guardada pide un archivo que ya no existe, se recarga una vez con la versión nueva
+      addEventListener("error", function (e) { var t = e.target; if (!t || !/SCRIPT|LINK/.test(t.tagName) || !/assets\//.test(t.src || t.href || "")) return; try { if (sessionStorage.getItem("m3-r")) return; sessionStorage.setItem("m3-r", "1"); } catch (x) { return; } location.replace(location.pathname + "?v=" + Date.now() + location.hash); }, true);
+    </script>
     <title>Tesla Model 3 en 3D, proyecto independiente</title>
     <meta property="og:title" content="Model 3 en 3D, proyecto independiente" />
     <meta property="og:description" content="Ponle nombre, ábrelo, mira su batería por dentro, cárgalo y condúcelo." />
@@ -14,6 +18,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,100..900&family=Instrument+Sans:wght@400..600&display=swap" rel="stylesheet" />
+    <link rel="preload" as="fetch" crossorigin href="/model-3/3d/m-ciudad.glb" />
+    <link rel="preload" as="fetch" crossorigin href="/model-3/3d/e-estacion.glb" />
+    <link rel="preload" as="fetch" crossorigin href="/model-3/draco/draco_decoder.wasm" />
     <link rel="stylesheet" href="/src/model-3/style.css" />
   </head>
   <body class="loading">

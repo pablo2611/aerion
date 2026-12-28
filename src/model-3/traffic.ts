@@ -73,10 +73,12 @@ export class Traffic {
   }
   private grey: Partial<Record<Who | Body, THREE.Material>> = {};
 
-  async load() {
+  async load(on: () => void = () => 0) {
     const dr = draco(), ld = new GLTFLoader().setDRACOLoader(dr), low = this.tier.name === "baja", names = [...WHO, "moto", "bici", "furgo", "berlina", "suv", "compacto", "semaforo"], tl = new THREE.TextureLoader(), size = this.tier.name === "alta" ? "" : "-m";
-    const tex = async (n: string, k: "c" | "n") => { const t = await tl.loadAsync(`${base}3d/t-${n}-${k}${AXLE[n as Body] && !low ? "" : size}.webp`); t.flipY = false; t.anisotropy = low ? 1 : 4; if (k === "c") t.colorSpace = THREE.SRGBColorSpace; return t; };
-    const own = await Promise.all(names.map((n) => Promise.all([ld.loadAsync(`${base}3d/${n}.glb`), tex(n, "c"), low ? null : tex(n, "n")])));
+    const net = (navigator as { connection?: { downlink?: number; saveData?: boolean } }).connection, slow = !!net && (net.saveData || (net.downlink ?? 10) < 4);
+    // el color de los coches se ve de cerca y va entero; el relieve y las conexiones flojas, a media resolución
+    const tex = async (n: string, k: "c" | "n") => { const t = await tl.loadAsync(`${base}3d/t-${n}-${k}${k === "c" && AXLE[n as Body] && !low && !slow ? "" : size}.webp`); t.flipY = false; t.anisotropy = low ? 1 : 4; if (k === "c") t.colorSpace = THREE.SRGBColorSpace; return t; };
+    const own = await Promise.all(names.map((n) => Promise.all([ld.loadAsync(`${base}3d/${n}.glb`), tex(n, "c"), low ? null : tex(n, "n")]).then((x) => (on(), x))));
     const D = THREE.DoubleSide, M: Record<string, THREE.Material> = { blanca: new THREE.MeshBasicMaterial({ color: "#fff", side: D }), roja: new THREE.MeshBasicMaterial({ color: "#fff", side: D }) };
     own.forEach(([g, c, nm], i) => {
       const name = names[i], walk = i < WHO.length, post = name === "semaforo", /** el poste se deshace si la cámara pasa rozándolo */ mat = this.skin(name, walk, walk ? 0.78 : post ? 0.45 : 0.3, c, nm, post); g.scene.updateMatrixWorld(true);

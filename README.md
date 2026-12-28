@@ -58,7 +58,7 @@ La [guía del recorrido](docs/GUIA.md) explica cada parte y sus controles.
 
 ## Rendimiento
 
-Al abrir, la página mide la gráfica del equipo y elige calidad alta, media o baja. Durante el recorrido ajusta la nitidez, los reflejos y las sombras para mantener el movimiento parejo, y prepara las escenas siguientes en segundo plano.
+Al abrir, la página mide la gráfica del equipo y elige calidad alta, media o baja. Durante el recorrido ajusta la nitidez, los reflejos y las sombras para mantener el movimiento parejo. La firma de entrada termina cuando todas las escenas están listas, y si falla una descarga se vuelve a pedir.
 
 Se puede forzar un perfil con `?perfil=alta`, `?perfil=media` o `?perfil=baja`. Necesita un navegador con WebGL 2; si no está disponible, se muestran los textos y las imágenes sin 3D.
 

@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { draco } from "./draco";
+import { grab } from "./net";
 import type { Tier } from "./tier";
 import { Screen } from "./screen";
 import { HOLE } from "./viz";
@@ -19,13 +20,6 @@ export const PAINTS = [
   { id: "rojo", name: "Rojo multicapa", hex: "#9c0711", metal: 0.45, rough: 0.28, acc: "#a30a14", bg: "#d2cac6" },
 ];
 const base = import.meta.env.BASE_URL + "model-3/";
-
-async function grab(url: string, on: (p: number) => void) {
-  const r = await fetch(url); if (!r.ok || !r.body) throw new Error(url + " " + r.status);
-  const size = Number(r.headers.get("content-length")) || 0, rd = r.body.getReader(), parts: Uint8Array<ArrayBuffer>[] = []; let got = 0;
-  for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; if (size) on(Math.min(1, got / size)); }
-  on(1); return new Blob(parts).arrayBuffer();
-}
 
 export class Car {
   root = new THREE.Group(); body = new THREE.Group(); g: Record<string, THREE.Object3D> = {}; paint!: THREE.MeshPhysicalMaterial; interior: THREE.Object3D[] = []; panes: THREE.Mesh[] = [];
